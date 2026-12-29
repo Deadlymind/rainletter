@@ -1,0 +1,8 @@
+{
+  "drizzle": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-08T16:00","interval":900,"weather_code":51}},
+  "rain": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-08T16:15","interval":900,"weather_code":63}},
+  "storm": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-08T16:30","interval":900,"weather_code":95}},
+  "snow": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-09T00:00","interval":900,"weather_code":71}},
+  "fog": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-09T07:00","interval":900,"weather_code":45}},
+  "dry": {"latitude": 59.91, "longitude": 10.74, "current":{"time": "2026-10-09T09:00","interval":900,"weather_code":0}}
+}
