@@ -113,9 +113,10 @@ const outputRadix = BigInt(digits.length);
 const range = (start, length) => String.fromCharCode(...Array.from({ length }, (_, i) => start + i));
 const extra = range(0, 128) + range(0x3000, 64) + range(0xff01, 101) + '…—·‘’“”–•‧¥©®°×±÷\u00a0';
 const han = 0x9fff - 0x4e00 + 1;
-// 2 × 21302^1500 < 80^3412, including the leading sentinel. The full
-// URL adds 47 base characters, '#', a version digit and 39 metadata digits.
 const radix = BigInt(han + extra.length);
+// The leading sentinel gives 2 × 21303^1500 as an exclusive upper bound.
+// The proof checks this fits 3412 base-80 digits using the actual radices.
+export { radix as denseRadix, outputRadix as fragmentRadix };
 
 function denseChecksum(fields, body) {
   return checksum([...fields.subarray(0, 25), ...new TextEncoder().encode(body)]);

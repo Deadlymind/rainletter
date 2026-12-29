@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { keys, makeLink, readLink } from '../src/letter.js';
+import { keys, makeLink, readLink, limit, denseRadix, fragmentRadix } from '../src/letter.js';
 import { weatherOpens } from '../src/weather.js';
 import * as prose from './letters.mjs';
 import { sample, shuffled } from './han.mjs';
@@ -70,6 +70,14 @@ for (const unit of ['A', '雪', '💌']) {
   const repeated = { text: unit.repeat(1500), key: 'snow', until };
   assert.deepEqual(readLink(makeLink(base, repeated)), repeated);
 }
+
+// A v2 link contains the base, '#', a version digit, the dense text and
+// 39 metadata digits. Freeze both radices to protect previously sent links.
+assert.equal(denseRadix, 21303n);
+assert.equal(fragmentRadix, 80n);
+const available = 3500 - base.length - 1 - 1 - 39;
+assert.ok(2n * denseRadix ** BigInt(limit) < fragmentRadix ** BigInt(available));
+console.log('Dense alphabet:', Number(denseRadix), 'symbols fit', available, 'fragment digits at maximum length');
 
 let largest = 0, cases = 0;
 function stress(text, key = 'place') {
