@@ -1,0 +1,68 @@
+import { weatherKey } from './weather.js';
+
+export const day = 86400000;
+const radians = Math.PI / 180;
+const sin = angle => Math.sin(angle * radians);
+
+// Low-precision ecliptic longitudes from the original moon model.
+function phase(ms) {
+  const days = ms / day - 10957.5;
+  const s = 357.529 + .98560028 * days;
+  const sun = 280.459 + .98564736 * days + 1.915 * sin(s) + .02 * sin(2*s);
+  const l = 218.316 + 13.176396 * days;
+  const m = 134.963 + 13.064993 * days;
+  const f = 93.272 + 13.22935 * days;
+  const e = 297.85 + 12.190749 * days;
+  const moon = l + 6.289*sin(m) + 1.274*sin(2*e-m) + .658*sin(2*e) + .214*sin(2*m)
+    - .186*sin(s) - .114*sin(2*f) + .059*sin(2*e-2*m) + .057*sin(2*e-s-m)
+    + .053*sin(2*e+m) + .046*sin(2*e-s);
+  return ((moon - sun) % 360 + 360) % 360;
+}
+
+export function nextMoon(ms) {
+  const local = new Date(ms);
+  local.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 32; i++) {
+    const start = local.getTime();
+    local.setDate(local.getDate() + 1);
+    if (phase(start) <= 180 && phase(local.getTime()) > 180) return start;
+  }
+  throw new RangeError('Invalid date');
+}
+
+export function metres([lat, lon], [otherLat, otherLon]) {
+  const a = sin((lat-otherLat)/2) ** 2 +
+    Math.cos(lat*radians) * Math.cos(otherLat*radians) * sin((lon-otherLon)/2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+// About five kilometres between grid centres in each direction, including at high latitudes.
+export function roundedPlace([lat, lon]) {
+  const latitude = Math.round(lat * 4004 / 180) * 180 / 4004;
+  const rows = Math.max(1, Math.round(8008 * Math.cos(latitude * radians)));
+  const longitude = ((Math.round(lon * rows / 360) * 360 / rows + 540) % 360) - 180;
+  return [Math.max(-90, Math.min(90, latitude)).toFixed(4), longitude.toFixed(4)];
+}
+
+const cacheKey = 'rainletter.weather';
+const fresh = 5 * 60 * 1000;
+export async function checkSky(point, signal) {
+  const [latitude, longitude] = roundedPlace(point);
+  const cell = latitude + ',' + longitude;
+  let last;
+  try { last = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
+  const age = Date.now() - last?.at;
+  if (last?.cell === cell && age >= 0 && age < fresh) {
+    try { weatherKey(last.answer); return last; } catch {}
+  }
+  if (!navigator.onLine) throw new Error('Offline');
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.search = new URLSearchParams({ latitude, longitude, current: 'weather_code' });
+  const response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!response.ok) throw new Error('Weather unavailable');
+  const answer = await response.json();
+  weatherKey(answer);
+  const record = { cell, at: Date.now(), answer };
+  try { localStorage.setItem(cacheKey, JSON.stringify(record)); } catch {}
+  return record;
+}
