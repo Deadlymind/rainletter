@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290">
+  <defs>
+    <linearGradient id="body" x1=".07" x2=".87" y1="0" y2="1">
+      <stop stop-color="#f9ecd0"/><stop offset="1" stop-color="#d4b78e"/>
+    </linearGradient>
+    <linearGradient id="bottom" x2=".2" y2="1">
+      <stop stop-color="#d3b891"/><stop offset="1" stop-color="#fdf1d4"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" x2=".18" y2="1">
+      <stop stop-color="#fff8e6"/><stop offset=".83" stop-color="#f8e9c9"/><stop offset="1" stop-color="#ebd5b2"/>
+    </linearGradient>
+    <radialGradient id="wax" cx=".34" cy=".19" r=".92">
+      <stop stop-color="#fb7252"/><stop offset=".4" stop-color="#d04827"/><stop offset=".8" stop-color="#ab301b"/><stop offset="1" stop-color="#6e1a0e"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="shade" x="-30%" y="-35%" width="170%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.6" flood-color="#35150a" flood-opacity=".52"/>
+    </filter>
+    <path id="waxEdge" d="M-6-40Q2-45 12-39Q21-39 26-32Q35-28 36-19Q43-11 40-3Q46 6 39 14Q39 23 29 29Q23 39 15 38Q10 44 0 42Q-7 45-16 39Q-26 39-32 29Q-42 24-40 13Q-45 5-41-6Q-44-16-34-23Q-33-34-22-35Q-15-42-6-40Z"/>
+    <path id="rain" d="M0-19C-3-11-12-4-12 5a12 12 0 1 0 24 0C12-4 3-11 0-19Z"/>
+  </defs>
+  <rect x="6" y="8" width="428" height="274" rx="5" fill="url(#body)" stroke="#dbc29c" stroke-width="2"/>
+  <path d="M8 275 182 131 264 136 431 275" fill="none" stroke="#9e805e" stroke-width="2"/>
+  <path d="M6 279 204 122Q221 110 238 122L433 279Q433 282 427 282H10Z" fill="url(#bottom)"/>
+  <path d="M9 277 205 123M244 130 432 279" fill="none" stroke="#faf1ca"/>
+  <path d="M6 13Q6 7 11 7H428Q433 7 434 13L236 171Q220 184 204 171Z" fill="url(#flap)" stroke="#fdf2dc" stroke-width="2" filter="url(#shade)"/>
+  <path d="M11 13H428" stroke="#f9eed8" stroke-width="2"/>
+  <g transform="translate(220 159)" filter="url(#shade)">
+    <use href="#waxEdge" y="2" fill="#681608"/>
+    <use href="#waxEdge" fill="url(#wax)" stroke="#99210e"/>
+    <circle r="34" cy="1" fill="none" stroke="#f6906e" stroke-width="1.5"/>
+    <circle r="33" fill="url(#wax)" stroke="#93250f" stroke-width="2"/>
+    <circle r="28" fill="none" stroke="#f48967" stroke-width=".9"/>
+    <circle r="25" fill="none" stroke="#90220c" stroke-width="1.1" stroke-dasharray="1 2"/>
+    <use href="#rain" y="1.5" stroke="#751a0c" fill="#8a1605" stroke-width="3"/>
+    <use href="#rain" fill="url(#wax)" stroke="#ffac87" stroke-width="1.5"/>
+    <path d="M-8 3Q-9 11 -2 12" stroke-width="2" stroke-linecap="round" fill="none" stroke="#ffb998"/>
+    <path d="M-36-12Q-30-31-16-33M8-37 16-35" stroke-linecap="round" stroke-width="2" stroke="#ffb998" fill="none"/>
+  </g>
+  <rect x="6" y="8" width="428" height="274" rx="5" filter="url(#grain)" opacity=".18" style="mix-blend-mode:multiply"/>
+</svg>

@@ -287,5 +287,8 @@ function reader() {
 if (location.href.includes('#')) reader();
 else writer();
 $('main').hidden = false;
-addEventListener('hashchange', () => location.reload());
+addEventListener('hashchange', () => {
+  scrollTo(0, 0);
+  location.reload();
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

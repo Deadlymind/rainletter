@@ -6,7 +6,7 @@ export const words = {
   write: 'Write a letter',
   letter: 'Your letter',
   example: 'Example letter',
-  exampleBody: 'Dear June,\n\nWhen the rain starts, put the kettle on. I’ll do the same, and for a little while we’ll be in the same kitchen.\n\nLove, Kit',
+  exampleBody: 'Dear June,\n\nPut the kettle on when it rains. I’ll do the same. For a moment we’ll be in the same kitchen.\nLove, Kit',
   placeholder: 'Dear…',
   clear: 'Clear example',
   reset: 'Start over',
