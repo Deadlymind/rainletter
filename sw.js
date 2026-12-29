@@ -1,4 +1,4 @@
-const version = 'rainletter-v1';
+const version = 'rainletter-v2';
 const files = [
   './', './index.html', './404.html', './style.css', './icon.svg', './envelope.svg',
   './src/app.js', './src/art.js', './src/english.js', './src/letter.js',

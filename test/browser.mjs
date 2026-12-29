@@ -6,6 +6,7 @@ import { makeLink, readLink } from '../src/letter.js';
 import { roundedPlace } from '../src/sky.js';
 import { words as t } from '../src/english.js';
 import { chinese } from './letters.mjs';
+import { shuffled } from './han.mjs';
 import { serve } from '../tools/serve.mjs';
 
 const base = 'http://127.0.0.1:4410/';
@@ -81,6 +82,18 @@ try {
       assert.equal(await editor.evaluate(() => mock.calls.length), 0);
       await editor.keyboard.press('Escape');
 
+      await editor.fill('#message', shuffled[0]);
+      await editor.check('input[value="place"]');
+      await editor.fill('#lat', '-37.8228511');
+      await editor.fill('#lon', '144.9698001');
+      await editor.click('#make');
+      await editor.click('#copy');
+      const dense = await editor.evaluate(() => window.copiedText);
+      assert.equal(dense, await editor.getAttribute('#test', 'href'));
+      assert.equal(readLink(dense).text, shuffled[0]);
+      assert.ok(dense.length <= 3500);
+      await editor.keyboard.press('Escape');
+
       async function reader(url) {
         const page = await ctx.newPage();
         await page.goto(url);
@@ -88,6 +101,13 @@ try {
         assert.equal(await page.evaluate(() => mock.calls.length), 0);
         return page;
       }
+      const stress = await reader(dense);
+      await stress.evaluate(() => { mock.position = [-37.8228511, 144.9698001]; });
+      await stress.click('#look');
+      await stress.waitForSelector('#opened');
+      assert.equal(await stress.textContent('#opened .prose'), shuffled[0]);
+      await stress.close();
+
       const first = await reader(link);
       assert.equal(await first.textContent('#opened .prose'), '');
       await first.click('#look');

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { keys, makeLink, readLink } from '../src/letter.js';
 import { weatherOpens } from '../src/weather.js';
 import * as prose from './letters.mjs';
+import { sample, shuffled } from './han.mjs';
 
 const weather = JSON.parse(readFileSync(new URL('weather.json', import.meta.url), 'utf8').trim());
 const base = 'https://letters.example.org/letters/rainletter/';
@@ -59,3 +60,54 @@ for (const [type, answer] of Object.entries(weather)) {
 }
 assert.throws(() => weatherOpens('rain', {}));
 console.log(texts.size, 'distinct letters, 500 truncated links rejected, 12 weather checks passed');
+
+// Static fixtures from v1 cover both UTF-8 and the packed dictionary.
+for (const [hash, text] of [
+  ['AQdCekh-D9CQAMBC6VMvUf0jQGIfCJo4JQrml6fpk77mjqVXocPN', '旧链接'],
+  ['AQNCekh-D9CQAMBC6VMvUf0jQGIfCJo4JQoMgAXFbqAtdJC4', '雪'.repeat(100)],
+]) assert.deepEqual(readLink(base + '#' + hash), { text, key: 'place', place, until });
+for (const unit of ['A', '雪', '💌']) {
+  const repeated = { text: unit.repeat(1500), key: 'snow', until };
+  assert.deepEqual(readLink(makeLink(base, repeated)), repeated);
+}
+
+let largest = 0, cases = 0;
+function stress(text, key = 'place') {
+  const letter = { text, key, until, ...(key === 'place' ? { place } : {}) };
+  const url = makeLink(base + '?discard#discard', letter);
+  assert.equal(base.length, 47);
+  assert.ok(url.startsWith(base + '#') && url.length <= 3500);
+  assert.equal(new URL(url).href, url);
+  assert.deepEqual(readLink(url), letter);
+  assert.throws(() => readLink(url.slice(0, -1)));
+  assert.throws(() => readLink(url + 'X'));
+  for (const i of [base.length + 1, Math.floor(url.length / 2), url.length - 23, url.length - 1]) {
+    const damaged = url.slice(0, i) + (url[i] === 'A' ? 'B' : 'A') + url.slice(i + 1);
+    assert.throws(() => readLink(damaged));
+  }
+  largest = Math.max(largest, url.length);
+  cases++;
+  return url;
+}
+const hanText = fn => Array.from({ length: 1500 }, (_, i) => String.fromCharCode(fn(i))).join('');
+stress(hanText(i => 0x4e00 + i));
+stress(hanText(i => 0x9fff - i));
+stress(hanText(i => 0x4e00 + i * 12));
+const seen = new Set();
+for (const text of shuffled) {
+  assert.equal(new Set(text).size, 1500);
+  for (const char of text) {
+    assert.ok(char >= '\u4e00' && char <= '\u9fff');
+    seen.add(char);
+  }
+  const url = stress(text);
+  assert.match(url, /[a-zA-Z0-9]$/);
+  assert.ok(!url.includes('%'));
+}
+assert.equal(seen.size, 0x5200);
+for (let i = 0; i < 4; i++) stress(hanText(() => 0x4e00 + sample(0x5200)));
+const punctuation = '一一\t\n\r A-Z 8? & # /，。：！！　“舞”……—‘雪’、‧\u00a0\uff65';
+stress(punctuation + shuffled[1].slice(punctuation.length));
+stress(shuffled[3].slice(0, 1499));
+for (const key of keys.slice(0, 3)) stress(shuffled[2], key);
+console.log(cases, 'additional dense cases, complete Han block coverage, maximum URL:', largest);

@@ -22,7 +22,9 @@ The letter, opening time and any chosen spot are encoded after `#`. Browsers lea
 
 Only a weather check contacts Open-Meteo. It receives the selected city centre or device coordinates rounded to a roughly 5 km grid and sees the requester’s IP address. Distance and moon checks run on the device. The app stores the draft in the current tab, an identifier for each opened letter in browser storage, and the last rounded weather request and reply for reuse within five minutes. Clearing site data removes them. Private browsing or disabled storage can prevent these features from working.
 
-The editor allows up to 1,500 Unicode code points, counting line breaks and emoji components. Longer inputs stay visible for editing and cannot be shared until shortened. Each link carries a sorted alphabet and packed character indices or plain UTF-8, whichever is shorter, with a checksum for damage detection. There is no remote shortener. Highly varied text, especially rare characters or mixed scripts, can produce a link longer than 3,500 characters. The share panel warns about long links.
+The editor allows up to 1,500 Unicode code points, counting line breaks and emoji components. Longer inputs stay visible for editing and cannot be shared until shortened. The original link format carries a sorted alphabet and packed character indices or plain UTF-8, whichever is shorter. Existing links still work. Both formats include a checksum for damage detection and run entirely on the device.
+
+For dense Chinese text that would exceed 3,500 characters, the app can use a second format. It supports the entire U+4E00–U+9FFF block, ASCII, U+3000–U+303F, U+FF01–U+FF65 and selected punctuation. It encodes the text in 80 URL fragment symbols. Even 1,500 distinct characters from this alphabet fit in 3,500 characters with a base URL up to 47 characters long. A longer base, uncommon ideograph extensions or mixed scripts can still exceed 3,500. The share panel warns about long links. Some messaging apps can shorten links or split them at punctuation, so send the complete URL.
 
 ## Checks
 
@@ -35,6 +37,8 @@ Each longest sample is an original, complete 1,500-character letter with the lar
 | English | 45 | 1,559 | ≤ 3,500 |
 | Arabic | 41 | 1,474 | ≤ 3,500 |
 | Chinese | 594 | 3,096 | ≤ 3,500 |
+
+The extended proof adds 26 stress cases. It includes 14 samples of 1,500 distinct Han characters drawn from a seeded shuffle covering every one of the 20,992 primary ideographs, random draws with replacement, consecutive characters, punctuation, and all four keys. The largest complete URL was 3,500 characters, including the same 47-character base and full place metadata. Truncation, extra characters and mutations in the text and metadata were rejected. A local Chrome check at 390 pixels also opened the copied 3,475-character loopback link with all 1,500 shuffled characters intact.
 
 `node test/conditions.mjs` also checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. Local Chrome checks covered the example, link dialog and reader at widths of 360, 390 and 1440 pixels.
 
