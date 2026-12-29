@@ -1,0 +1,43 @@
+# RainLetter
+
+Write a letter, choose what opens it, and send one link. The reader sees a sealed envelope and can check for rain, the first snow, a full moon or a visit within 100 metres of a spot. Every letter also has an opening date.
+
+## Start locally
+
+With a current Node.js version, run `node tools/serve.mjs` and open [the local app](http://127.0.0.1:4410/). No installation or build step is needed. Links made on this loopback address only work on the same computer. Use **Open as reader** to try one.
+
+For a phone, the static files need an HTTPS origin. The service worker caches the app on first visit. Opened letters, distance checks and moon calculations work offline once the app is cached. Getting a fresh weather report needs a connection.
+
+## When it opens
+
+- Rain includes drizzle, rain showers and thunderstorms. First snow means the first time the reader checks while the current weather reports snow. There are no background checks.
+- A weather check uses the reader’s location or one of the city centres listed in the app. Reports come from [Open-Meteo](https://open-meteo.com/), using its [weather codes](https://open-meteo.com/en/docs). Local conditions may differ, especially in passing showers.
+- Full moon means the reader’s entire local calendar day of the estimated full moon, based on the Moon and Sun reaching opposite ecliptic longitudes. The approximation can be a day off near midnight.
+- For a place, the sender enters a latitude and longitude or uses their current position. The reader checks the distance with their device. Both GPS checks for this key ask for a new fix if the device reports uncertainty over 100 metres. A fix can still be wrong.
+- A letter opens automatically after 30 days by default. Choose 1 to 3,650 whole days, each 24 hours from link creation. This uses the device clock. Reopening the same link works in the same browser profile until site data is removed.
+
+## Privacy and limits
+
+The letter, opening time and any chosen spot are encoded after `#`. Browsers leave that fragment out of requests to the site. **Someone who knows how can read the letter early.** Anyone with the full URL can see the chosen coordinates. Sharing services, browser history and clipboard tools may retain a copy of the link.
+
+Only a weather check contacts Open-Meteo. It receives the selected city centre or device coordinates rounded to a roughly 5 km grid and sees the requester’s IP address. Distance and moon checks run on the device. The app stores the draft in the current tab, an identifier for each opened letter in browser storage, and the last rounded weather request and reply for reuse within five minutes. Clearing site data removes them. Private browsing or disabled storage can prevent these features from working.
+
+The editor allows up to 1,500 Unicode code points, counting line breaks and emoji components. Longer inputs stay visible for editing and cannot be shared until shortened. Each link carries a sorted alphabet and packed character indices or plain UTF-8, whichever is shorter, with a checksum for damage detection. There is no remote shortener. Highly varied text, especially rare characters or mixed scripts, can produce a link longer than 3,500 characters. The share panel warns about long links.
+
+## Checks
+
+Run `node test/proof.mjs` to repeat the link and weather proof. Local results were 500 distinct letters restored exactly, 500 truncated links rejected and 12 opening decisions correct using six saved synthetic weather replies. The samples include Arabic, Chinese, emoji, combining marks, right-to-left scripts and line breaks.
+
+Each longest sample is an original, complete 1,500-character letter with the largest metadata option (a place) and a 47-character base URL.
+
+| Language | Distinct characters | Whole URL | Target |
+| --- | ---: | ---: | ---: |
+| English | 45 | 1,559 | ≤ 3,500 |
+| Arabic | 41 | 1,474 | ≤ 3,500 |
+| Chinese | 594 | 3,096 | ≤ 3,500 |
+
+`node test/conditions.mjs` also checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. Local Chrome checks covered the example, link dialog and reader at widths of 360, 390 and 1440 pixels.
+
+[Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs the proof and browser tests for Chromium, Firefox and WebKit on every push to main. Browser tests use saved replies and simulated positions. A passing run packages the static site and checksum in the `live` release. It does not deploy a site.
+
+**Not tested** on physical phones, on a real rainy or snowy day, with live weather replies, at a real GPS boundary or through third-party messaging services. The local moon model has no long-term ephemeris accuracy guarantee.

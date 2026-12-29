@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import { chromium, firefox, webkit } from 'playwright';
+import { makeLink, readLink } from '../src/letter.js';
+import { roundedPlace } from '../src/sky.js';
+import { words as t } from '../src/english.js';
+import { chinese } from './letters.mjs';
+import { serve } from '../tools/serve.mjs';
+
+const base = 'http://127.0.0.1:4410/';
+const fixtures = JSON.parse(readFileSync(new URL('weather.json', import.meta.url)));
+const server = serve(4410, { localOnly: true });
+await once(server, 'listening');
+try {
+  for (const engine of [chromium, firefox, webkit]) {
+    const browser = await engine.launch();
+    try {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
+      ctx.setDefaultTimeout(12000);
+      // Replace weather and position APIs before application code in every document.
+      // Service-worker requests for the shell stay entirely on loopback.
+      await ctx.addInitScript(answers => {
+        window.mock = { weather: 'dry', position: null, calls: [] };
+        const native = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const url = new URL(input.url || input, location.href);
+          if (url.origin === location.origin) return native(input, init);
+          if (url.origin !== 'https://api.open-meteo.com') throw new Error('Unexpected request');
+          window.mock.calls.push(url.href);
+          if (window.mock.weather === 'offline') throw new TypeError('Offline');
+          return new Response(JSON.stringify(answers[window.mock.weather]));
+        };
+        Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
+          getCurrentPosition(ok, no) {
+            const fix = window.mock.position;
+            if (!fix) return no({ code: 1 });
+            ok({ coords: { latitude: fix[0], longitude: fix[1], accuracy: 4 } });
+          },
+        } });
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+          writeText: async text => { window.copiedText = text; },
+        } });
+      }, fixtures);
+      const errors = [];
+      ctx.on('page', page => {
+        page.on('pageerror', err => errors.push(String(err)));
+        page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+        page.on('request', req => { if (!req.url().startsWith(base)) errors.push(req.url()); });
+      });
+      const editor = await ctx.newPage();
+      await editor.goto(base);
+      for (const width of [1440, 360, 390]) {
+        await editor.setViewportSize({ width, height: width > 600 ? 960 : 844 });
+        assert.ok(await editor.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+      await editor.click('#see');
+      assert.equal(await editor.textContent('#preview .prose'), t.exampleBody);
+      await editor.click('#see');
+      await editor.click('#reset');
+      await editor.click('#make');
+      assert.equal(await editor.textContent('#error'), t.empty);
+      await editor.fill('#message', chinese + '💌');
+      await editor.click('#make');
+      assert.equal(await editor.isVisible('#send'), false);
+      assert.equal(await editor.inputValue('#message'), chinese + '💌');
+      await editor.fill('#message', chinese);
+      await editor.fill('#days', '0');
+      await editor.click('#make');
+      assert.equal(await editor.textContent('#error'), t.explainDays);
+      await editor.fill('#days', '31');
+      await editor.reload();
+      assert.equal(await editor.inputValue('#message'), chinese);
+      assert.equal(await editor.inputValue('#days'), '31');
+      await editor.focus('#make');
+      await editor.keyboard.press('Enter');
+      await editor.click('#copy');
+      const link = await editor.evaluate(() => window.copiedText);
+      assert.equal(readLink(link).text, chinese);
+      assert.ok(link.length <= 3500);
+      assert.equal(await editor.evaluate(() => mock.calls.length), 0);
+      await editor.keyboard.press('Escape');
+
+      async function reader(url) {
+        const page = await ctx.newPage();
+        await page.goto(url);
+        await page.waitForSelector('#reader');
+        assert.equal(await page.evaluate(() => mock.calls.length), 0);
+        return page;
+      }
+      const first = await reader(link);
+      assert.equal(await first.textContent('#opened .prose'), '');
+      await first.click('#look');
+      assert.equal(await first.textContent('#answer'), t.denied);
+      await first.selectOption('#city', { label: 'London' });
+      await first.click('#look');
+      await first.waitForFunction(() => mock.calls.length === 1 && !document.querySelector('#look').disabled);
+      assert.equal(await first.isVisible('#opened'), false);
+      const request = new URL(await first.evaluate(() => mock.calls[0]));
+      assert.deepEqual([request.searchParams.get('latitude'), request.searchParams.get('longitude')], roundedPlace([51.51, -.13]));
+      assert.equal(request.hash, '');
+      assert.deepEqual([...request.searchParams.keys()].sort(), ['current', 'latitude', 'longitude']);
+      await first.click('#look');
+      assert.equal(await first.evaluate(() => mock.calls.length), 1);
+      await first.evaluate(() => { mock.position = [34.56789, 44.67891]; mock.weather = 'storm'; });
+      await first.selectOption('#city', { value: '' });
+      await first.click('#look');
+      await first.waitForSelector('#opened');
+      assert.equal(await first.textContent('#opened .prose'), chinese);
+      const gps = new URL(await first.evaluate(() => mock.calls[1]));
+      assert.deepEqual([gps.searchParams.get('latitude'), gps.searchParams.get('longitude')], roundedPlace([34.56789,44.67891]));
+      await first.reload();
+      await first.waitForSelector('#opened');
+      assert.equal(await first.evaluate(() => mock.calls.length), 0);
+
+      const text = 'أهلاً 🌧️\n<em>大雨</em>';
+      const until = Date.now() + 600000;
+      const snow = await reader(makeLink(base, { key: 'snow', text, until }));
+      await snow.selectOption('#city', { label: 'Oslo' });
+      await snow.evaluate(() => { mock.weather = 'offline'; });
+      await snow.click('#look');
+      assert.equal(await snow.textContent('#answer'), t.skyFailed);
+      await snow.evaluate(() => { mock.weather = 'snow'; });
+      await snow.click('#look');
+      await snow.waitForSelector('#opened');
+      assert.equal(await snow.textContent('#opened .prose'), text);
+      assert.equal(await snow.locator('#opened em').count(), 0);
+
+      const visit = await reader(makeLink(base, { key: 'place', text, until, place: [0,0] }));
+      await visit.evaluate(() => { mock.position = [.001,0]; });
+      await visit.click('#look');
+      assert.equal(await visit.isVisible('#opened'), false);
+      await visit.evaluate(() => { mock.position = [.0008,0]; });
+      await visit.click('#look');
+      await visit.waitForSelector('#opened');
+      assert.equal(await visit.evaluate(() => mock.calls.length), 0);
+
+      const moon = await reader(makeLink(base, { key: 'moon', text, until: Date.UTC(2035,3,1) }));
+      await moon.evaluate(() => { Date.now = () => Date.UTC(2027,0,21,12); });
+      await moon.click('#look');
+      assert.equal(await moon.isVisible('#opened'), false);
+      await moon.evaluate(() => { Date.now = () => Date.UTC(2027,0,22,12); });
+      await moon.click('#look');
+      await moon.waitForSelector('#opened');
+      assert.equal(await moon.evaluate(() => mock.calls.length), 0);
+      const late = await reader(makeLink(base, { key: 'rain', text, until: 1 }));
+      await late.waitForSelector('#opened');
+      const damaged = await reader(link.slice(0, -1));
+      await damaged.waitForSelector('#broken');
+      await first.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await ctx.setOffline(true);
+      await first.reload();
+      await first.waitForSelector('#opened');
+      assert.equal(await first.textContent('#opened .prose'), chinese);
+      await ctx.setOffline(false);
+      assert.deepEqual(errors, []);
+      console.log(engine.name(), 'writer, four keys, denial, caching, fallback, persistence and offline reload passed');
+    } finally { await browser.close(); }
+  }
+} finally { server.close(); }

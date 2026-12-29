@@ -58,4 +58,4 @@ for (const [type, answer] of Object.entries(weather)) {
   assert.equal(weatherOpens('snow', answer), type === 'snow');
 }
 assert.throws(() => weatherOpens('rain', {}));
-console.log(texts.size, 'distinct letters, 500 short links rejected after damage, 12 weather checks passed');
+console.log(texts.size, 'distinct letters, 500 truncated links rejected, 12 weather checks passed');

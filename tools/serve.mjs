@@ -4,7 +4,8 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' };
-export function serve(port = 4410) {
+export function serve(port = 4410, { localOnly = false } = {}) {
+  const connect = localOnly ? "'self'" : "'self' https://api.open-meteo.com";
   const root = new URL('../', import.meta.url);
   const server = createServer(async (req, res) => {
     try {
@@ -17,7 +18,7 @@ export function serve(port = 4410) {
         'Content-Type': types[extname(name)] + '; charset=utf-8',
         'Cache-Control': 'no-cache',
         'Referrer-Policy': 'no-referrer',
-        'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'none'",
+        'Content-Security-Policy': "default-src 'self'; connect-src " + connect + "; object-src 'none'; base-uri 'none'",
       });
       res.end(body);
     } catch { res.writeHead(404).end(); }
