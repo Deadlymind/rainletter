@@ -67,4 +67,6 @@ The language checks compare the 19 translation files with the English table. On 
 
 [Check next](https://github.com/Deadlymind/rainletter/actions/workflows/check.yml) runs proofs and Chromium, Firefox and WebKit checks, including Caddy routing, without publishing. Browser tests use saved replies and simulated positions. [Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs on main and packages the checked static site and checksum in the `live` release, which the production server follows.
 
+At 320 pixels wide, the Russian privacy heading adapts to the space inside the dialog. Its size can increase less than the surrounding text when text is enlarged. With larger custom fonts or a narrower screen, the heading may still wrap.
+
 **Not tested** on physical phones or paper, on a real rainy or snowy day, with live weather replies, at a real GPS boundary or through third-party messaging services. The local moon model has no long-term ephemeris accuracy guarantee.

@@ -169,6 +169,18 @@ async function check(modern,lang) {
         await capture('large-send');
         await page.click('#send .dismiss');
         assert(!await page.isVisible('#send'));
+        if(lang==='ru') {
+          await page.click('#privacy');
+          assert.equal(await page.textContent('#infoTitle'),w.learn);
+          await capture('large-privacy');
+          assert.equal(await page.locator('#infoTitle').evaluate(title=>{
+            const range=document.createRange();
+            range.selectNodeContents(title);
+            return new Set([...range.getClientRects()].map(rect=>rect.top)).size;
+          }),1,'Russian privacy heading must fit on one line');
+          await page.click('#info .dismiss');
+          assert(!await page.isVisible('#info'));
+        }
         await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
         await page.check('input[value=rain]');
       }
@@ -314,6 +326,6 @@ try {
   for (const modern of [false,true]) for (const lang of languages) await check(modern,lang);
   console.log(pictures,'temporary screenshots,',files,'saved draft round trips,',issues.length,'views with layout issues');
   assert.equal(files,10);
-  assert.equal(pictures,2*languages.length*sizes.length*9+files+2*enlarged.length*2);
+  assert.equal(pictures,2*languages.length*sizes.length*9+files+2*enlarged.length*2+2);
   assert.equal(issues.length,0,JSON.stringify(issues.slice(0,8)));
 } finally {await browser.close();}

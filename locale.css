@@ -47,6 +47,9 @@ dialog h2 { margin-inline:0 78px; }
 @media (max-width:460px) {
   dialog { padding:16px; padding-top:70px; }
   dialog h2 { margin-inline:0; }
+  /* This title is one long word. Fit it to the space inside the dialog. */
+  html:lang(ru) #info[data-topic=privacy] { container-type:inline-size; }
+  html:lang(ru) #info[data-topic=privacy] #infoTitle { font-size:min(1.5rem,8cqi); }
 }
 html:not(:lang(en)) :is(.choices label,#writer,#reader,.days>*,.see,#caption,button) {
   overflow-wrap:normal;
