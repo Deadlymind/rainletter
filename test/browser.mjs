@@ -7,6 +7,7 @@ import { roundedPlace } from '../src/sky.js';
 import { words as t } from '../src/english.js';
 import { chinese } from './letters.mjs';
 import { shuffled } from './han.mjs';
+import { repairs } from './repairs.mjs';
 import { serve } from '../tools/serve.mjs';
 
 const base = 'http://127.0.0.1:4410/';
@@ -30,7 +31,9 @@ try {
           if (url.origin !== 'https://api.open-meteo.com') throw new Error('Unexpected request');
           window.mock.calls.push(url.href);
           if (window.mock.weather === 'offline') throw new TypeError('Offline');
-          return new Response(JSON.stringify(answers[window.mock.weather]));
+          const answer = answers[window.mock.weather];
+          answer.current.time = new Date().toISOString().slice(0,16);
+          return new Response(JSON.stringify(answer));
         };
         Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
           getCurrentPosition(ok, no) {
@@ -49,6 +52,12 @@ try {
         page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
         page.on('request', req => { if (!req.url().startsWith(base)) errors.push(req.url()); });
       });
+      const regression = await ctx.newPage();
+      await regression.setViewportSize({width: 320, height: 568});
+      await regression.goto(base);
+      const checks = await regression.evaluate(repairs);
+      assert.ok(Object.values(checks).every(Boolean), JSON.stringify(checks));
+      await regression.close();
       const editor = await ctx.newPage();
       await editor.goto(base);
       for (const width of [1440, 360, 390]) {

@@ -35,6 +35,7 @@ jobs:
         run: |
           node test/proof.mjs
           node test/conditions.mjs
+          node test/boundaries.mjs
 
       - name: Test the app in Chromium, Firefox and WebKit
         run: |

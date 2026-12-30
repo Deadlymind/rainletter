@@ -33,7 +33,8 @@ export function nextMoon(ms) {
 export function metres([lat, lon], [otherLat, otherLon]) {
   const a = sin((lat-otherLat)/2) ** 2 +
     Math.cos(lat*radians) * Math.cos(otherLat*radians) * sin((lon-otherLon)/2) ** 2;
-  return 12742000 * Math.asin(Math.sqrt(Math.min(1, a)));
+  // Round below a micrometre to avoid rejecting a spherical destination at exactly 100 m.
+  return Math.round(1e6 * 12742000 * Math.asin(Math.sqrt(Math.min(1, a)))) / 1e6;
 }
 
 // About five kilometres between grid centres in each direction, including at high latitudes.
@@ -46,6 +47,17 @@ export function roundedPlace([lat, lon]) {
 
 const cacheKey = 'rainletter.weather';
 const fresh = 5 * 60 * 1000;
+export function verifyReport(answer, now = Date.now()) {
+  weatherKey(answer);
+  // We request the default UTC zone. Recheck cached reports too, including
+  // those written by older versions. A current estimate covers 15 minutes.
+  const stamp = answer.current.time;
+  if (typeof stamp !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(stamp)) throw new RangeError('Weather time');
+  const time = Date.parse(stamp + 'Z');
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0,16) !== stamp ||
+      now - time > 30 * 60000 || time - now > fresh) throw new RangeError('Weather time');
+}
+
 export async function checkSky(point, signal) {
   const [latitude, longitude] = roundedPlace(point);
   const cell = latitude + ',' + longitude;
@@ -53,7 +65,7 @@ export async function checkSky(point, signal) {
   try { last = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
   const age = Date.now() - last?.at;
   if (last?.cell === cell && age >= 0 && age < fresh) {
-    try { weatherKey(last.answer); return last; } catch {}
+    try { verifyReport(last.answer); return last; } catch {}
   }
   if (!navigator.onLine) throw new Error('Offline');
   const url = new URL('https://api.open-meteo.com/v1/forecast');
@@ -61,7 +73,7 @@ export async function checkSky(point, signal) {
   const response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok) throw new Error('Weather unavailable');
   const answer = await response.json();
-  weatherKey(answer);
+  verifyReport(answer);
   const record = { cell, at: Date.now(), answer };
   try { localStorage.setItem(cacheKey, JSON.stringify(record)); } catch {}
   return record;

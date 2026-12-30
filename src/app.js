@@ -78,9 +78,11 @@ function writer() {
     $('.choices').append(label);
   }
   let example = true;
+  let previous;
   let preview = false;
   let finding = 0;
   function fill(draft) {
+    previous = draft?.previous;
     field.value = draft?.text ?? t.exampleBody;
     example = draft?.example ?? true;
     days.value = draft?.days ?? 30;
@@ -90,6 +92,9 @@ function writer() {
   }
   try { fill(JSON.parse(sessionStorage.getItem(draftName))); } catch { fill(); }
 
+  function snapshot() {
+    return { text: field.value, example, days: days.value, key: form.elements.key.value, lat: lat.value, lon: lon.value };
+  }
   function update() {
     const key = form.elements.key.value;
     const text = field.value;
@@ -105,11 +110,9 @@ function writer() {
     $('#coordinates').hidden = key !== 'place';
     $('#keyHint').textContent = t[key + 'Hint'] ?? '';
     $('#save').textContent = example ? t.example : t.saved;
+    $('#undo').hidden = !previous;
     try {
-      sessionStorage.removeItem(draftName);
-      sessionStorage.setItem(draftName, JSON.stringify({
-        text, example, days: days.value, key, lat: lat.value, lon: lon.value,
-      }));
+      sessionStorage.setItem(draftName, JSON.stringify({ ...snapshot(), previous }));
     } catch { $('#save').textContent = t.lost; }
     sceneFor(key);
     if (!text.trim() || over) preview = false;
@@ -130,9 +133,21 @@ function writer() {
   };
   $('#reset').onclick = () => {
     if (!example && field.value && !confirm(t.resetAsk)) return;
+    if (!example && field.value) previous = snapshot();
     example = !field.value;
     field.value = example ? t.exampleBody : '';
     preview = false;
+    update();
+    field.focus();
+  };
+  $('#undo').onclick = () => {
+    if (!previous) return;
+    const current = snapshot();
+    fill(previous);
+    if (current.text && !current.example) previous = current;
+    finding++;
+    $('#here').disabled = false;
+    $('#status').textContent = '';
     update();
     field.focus();
   };
@@ -224,7 +239,8 @@ function reader() {
     let saved = false;
     try { saved = localStorage.getItem(id) === '1'; } catch {}
     if (saved || delay <= 0) return reveal();
-    timer = setTimeout(clock, Math.min(delay, 60000));
+    if (delay > day * 3650 + 300000) $('#clockWarning').hidden = false;
+    if (!document.hidden) timer = setTimeout(clock, Math.min(delay, 60000));
   }
   addEventListener('storage', clock);
   addEventListener('pageshow', clock);
@@ -279,7 +295,7 @@ function reader() {
       if (weatherOpens(key, report.answer)) return reveal(true);
       const time = new Date(report.at).toLocaleTimeString('en', { timeStyle: 'short' });
       answer.textContent = t.last(t.report[weatherKey(report.answer)], time);
-    } catch { answer.textContent = t.skyFailed; }
+    } catch (error) { answer.textContent = error.message === 'Weather time' ? t.stale : t.skyFailed; }
     finally { clearTimeout(timeout); look.disabled = city.disabled = false; }
   };
 }

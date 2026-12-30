@@ -15,22 +15,24 @@
     <a href="./" class="brand"><img src="./icon.svg" width="40" height="40" alt="">RainLetter</a>
     <button id="about" class="link" data-t="about"></button>
   </header>
-  <main hidden>
+  <noscript data-t="noScript">Send a letter that waits for rain. Turn on JavaScript to write or read one.</noscript>
+  <main>
     <section id="scene">
       <div id="landscape" aria-hidden="true"></div>
       <div id="view">
-        <h1 id="caption"></h1>
+        <h1 id="caption">Open when it rains</h1>
         <img id="envelope" src="./envelope.svg" alt="">
       </div>
       <article id="preview" hidden>
         <h2 data-t="previewing"></h2>
         <div class="prose" tabindex="0" dir="auto"></div>
       </article>
-      <button class="see" id="see"></button>
+      <button class="see" id="see">Preview opening</button>
     </section>
     <form id="writer" novalidate>
       <div class="between">
-        <label for="message" class="heading" data-t="letter"></label>
+        <label for="message" class="heading" data-t="letter">Your letter</label>
+        <button type="button" id="undo" class="link" data-t="undo" hidden></button>
         <button type="button" id="reset" class="link"></button>
       </div>
       <div class="paper">
@@ -51,14 +53,17 @@
         <span id="status" class="minor" role="status"></span>
       </div>
       <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit" data-t="days"></span></label>
+      <p class="minor clock" data-t="clock"></p>
       <span class="error" id="error" role="alert"></span>
-      <button type="submit" id="make" class="primary"><span data-t="make"></span><span aria-hidden="true">→</span></button>
+      <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span aria-hidden="true">→</span></button>
     </form>
     <section id="reader" hidden>
       <h2 id="readerTitle" tabindex="-1"></h2>
       <div id="locked">
         <p id="waiting"></p>
         <p id="deadline"></p>
+        <p class="minor" data-t="clock"></p>
+        <p id="clockWarning" role="alert" data-t="clockWarning" hidden></p>
         <form id="check">
           <label id="location"><span data-t="city"></span><select id="city"></select></label>
           <button type="submit" id="look" class="primary"></button>

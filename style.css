@@ -36,8 +36,14 @@ button.link, a.link { display: inline-flex; align-items: center; min-height: 44p
 .link:hover, nav a:hover { color: var(--red); }
 header, .between, footer, nav { display: flex; justify-content: space-between; align-items: center; }
 header { min-height: 62px; }
+header, .between, footer, .days, .share { flex-wrap: wrap; }
+.brand, button.link, a.link, nav a { min-width: 44px; min-height: 44px; }
+.brand { overflow-wrap: anywhere; }
+#undo { color: var(--red); }
+.clock { margin-block: 0 1em; }
+noscript { display:block; margin-bottom:1em; }
 header button, #reset, #here { font-size: .875rem; }
-.brand { display: inline-flex; gap: 4px; align-items: center; margin-left: -5px; font: bold 1.75rem var(--serif); letter-spacing: -1.4px; }
+.brand { display: inline-flex; gap: 4px; align-items: center; margin-left: -5px; font: bold min(1.75rem,13vw) var(--serif); letter-spacing: -1.4px; }
 .brand img { width: 34px; height: 34px; }
 main { display: grid; gap: 16px; align-items: start; }
 main, main > * { min-width: 0; }
@@ -51,7 +57,14 @@ main, main > * { min-width: 0; }
   border-radius: 13px;
   height: clamp(245px, 70vw, 414px);
 }
-#landscape, #view { position: absolute; inset: 0; }
+#landscape { position: absolute; inset: 0; }
+#scene { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0; height: auto; min-height: clamp(240px, 70vw, 414px); }
+#view { width: 100%; padding-bottom: 4px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#scene:has(#preview:not([hidden])) { min-height: max(240px, 16rem); }
+#scene #caption { position: static; text-shadow:0 1px 6px #0d2137,0 0 12px #0d2137; width: 95%; margin-bottom: auto; overflow-wrap: anywhere; }
+#scene #envelope { position: static; height: clamp(114px, 32vw, 180px); margin-block: 18px 15px; transform: rotate(-7deg); }
+#scene .see { position: static; max-width: 94%; transform: none; white-space: normal; overflow-wrap: anywhere; }
+#scene #preview { position: static; width: 90%; height: max(160px, 10rem); margin-bottom: 10px; }
 #landscape { z-index: -1; }
 #caption {
   margin: 0;
@@ -129,7 +142,9 @@ textarea:focus-visible { outline: none; }
 .minor:empty, .error:empty, .answer:empty { display: none; }
 fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
 legend { padding: 0; }
-.choices, .fields { display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
+.choices, .fields { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(min(100%,4rem),1fr)); }
+.choices label { min-width: 0; overflow-wrap: anywhere; }
+#writer, #reader, input, select, .days > * { min-width: 0; overflow-wrap: anywhere; }
 .choices { margin-top: 10px; }
 .choices label {
   position: relative;
@@ -166,11 +181,11 @@ legend { padding: 0; }
   background: var(--red);
   border-radius: 50%;
 }
-.fields { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.fields { grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); margin-top: 14px; }
 .fields label { min-width: 0; font-size: .875rem; }
 .fields input { font-size: 1rem; }
 .days { display: flex; gap: .7em; align-items: center; font-size: .95rem; margin: 13px 0; }
-#days { width: 76px; text-align: center; padding: 4px; }
+#days { width: 5em; max-width:100%; text-align: center; padding: 4px; }
 #days::-webkit-inner-spin-button { opacity: 1; }
 .primary, .secondary {
   display: flex;
@@ -220,7 +235,7 @@ html:has(dialog[open]) { overflow: hidden; }
 #copied { color: #1f6546; font-weight: 600; margin: 10px 0 0; }
 .notFound { text-align: center; margin-top: 20vh; }
 @media (max-width: 378px) {
-  #scene { height: 240px; }
+  #scene { padding: 10px 0; }
   .choices label { padding-block: 8px; }
   .paper { padding-block: 6px; }
 }
@@ -232,10 +247,12 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (min-width: 790px) {
   header { min-height: 98px; }
   main { grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 4.5vw, 64px); align-items: center; }
-  #scene { height: 100%; min-height: 550px; }
+  #scene { height: 100%; min-height: 550px; padding-block: 38px 28px; }
+  #scene #envelope { height: clamp(200px, 23vw, 260px); margin-block: 24px auto; }
+  #scene #preview { height: 80%; }
   #caption { top: 8%; font-size: clamp(1.8rem, 3.4vw, 2.65rem); }
   #envelope { top: 43%; height: 39%; width: 65%; }
-  .brand { font-size: 2rem; }
+  .brand { font-size: min(2rem,10vw); }
   .brand img { width: 42px; height: 42px; }
   .heading, h2 { font-size: 1.75rem; }
   #writer > .between { margin: 0 0 10px; }
