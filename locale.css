@@ -1,0 +1,94 @@
+/* Set in the head before the first English node can paint. */
+html[data-arriving] body {visibility:hidden}
+html:lang(ar) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Sans Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ur) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Naskh Arabic','Noto Sans Arabic','Urdu Typesetting','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(hi) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Devanagari','Noto Sans Devanagari',Mangal,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(bn) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Bangla','Noto Sans Bengali',Vrinda,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ja) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Hiragino Sans','Yu Gothic UI',Meiryo,'Noto Sans JP',system-ui,sans-serif;
+ letter-spacing:normal;
+ line-break:strict;
+}
+html:lang(ko) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+ word-break:keep-all;
+}
+html:lang(zh) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+html[dir=rtl] :is(canvas, video, code, pre, input[type=number], input[type=range], input[type=time], input[type=date], [data-map], [data-numeric]) {
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+html[dir=rtl] :is(button,summary) {letter-spacing:normal}
+[data-language] option {background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+
+/* RainLetter. The stamp, sketch, QR grid and URLs keep their physical direction. */
+[dir=rtl] .brand { margin-inline-start:-4px; margin-inline-end:auto; }
+[dir=rtl] .go { transform:scaleX(-1); }
+[dir=rtl] #url, [dir=rtl] .airmail, [dir=rtl] #landscape { direction:ltr; unicode-bidi:isolate; }
+[dir=rtl] .airmail { justify-self:center; width:89%; }
+[dir=rtl] .choices label:has(:checked)::after { right:auto; left:7px; }
+[dir=rtl] .dismiss { right:auto; left:12px; }
+dialog .language { position:absolute; top:12px; inset-inline-end:56px; }
+dialog h2 { margin-inline:0 78px; }
+@media (max-width:460px) {
+  dialog { padding:16px; padding-top:70px; }
+  dialog h2 { margin-inline:0; }
+}
+html:not(:lang(en)) :is(.choices label,#writer,#reader,.days>*,.see,#caption,button) {
+  overflow-wrap:normal;
+  word-break:normal;
+}
+html:not(:lang(en)) #writer .choices label {
+  min-width:min-content;
+  padding-inline:8px;
+}
+html:not(:lang(en)) #writer .choices label span { padding-inline:2px; }
+html:not(:lang(en)) #personal .fields { grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
+html:not(:lang(en)) #writer .between { column-gap:12px; }
+html:not(:lang(en)) .paper .minor { row-gap:2px; }
+html:not(:lang(en)) .days { column-gap:.5em; }
+html:not(:lang(en)) .days span { min-width:min-content; }
+html:not(:lang(en)) :is(.primary,.secondary) { padding-block:8px; }
+html:not(:lang(en)) .primary { padding-inline:10px; }
+html:not(:lang(en)) #message { font-size:1.125rem; padding-inline:4px; }
+html:not(:lang(en)) #scene #caption { font-size:clamp(1.36rem,6vw,2.5rem); overflow-wrap:normal; }
+html:not(:lang(en))[data-look] #scene #caption { font-size:clamp(1.75rem,6vw,5.75rem); }
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi),:lang(ja),:lang(ko),:lang(zh)) :is(#scene #caption,.heading,h2,#readerTitle,#preview h2) {
+  font-family:inherit; letter-spacing:normal; font-style:normal; line-height:1.35;
+}
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi)) :is(#message,.prose) {
+  line-height:1.8; background:none;
+}
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi)) #message { height:12.15rem; }
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi)) #writer .choices label { font-size:.94rem; }
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi)) .minor { font-size:.91rem; }
+html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi),:lang(ja),:lang(ko),:lang(zh)) .prose { font-family:inherit; }
+html:not(:lang(en)) #card :is(h2,small,p) { font-family:inherit; line-height:1.35; }
+html:not(:lang(en)) #card h2 { font-size:18pt; font-weight:600; font-style:normal; }
+@media(max-width:650px) {
+  html:not(:lang(en))[data-look] #scene { grid-template-columns:minmax(min-content,1.08fr) minmax(0,.92fr); }
+  html:not(:lang(en))[data-look] #scene #caption { font-size:clamp(1.35rem,6.5vw,2.6rem); line-height:1.13; width:100%; }
+  html:is(:lang(ar),:lang(ur),:lang(hi),:lang(bn))[data-look] #scene #caption { line-height:1.42; }
+  html:not(:lang(en)) #scene .see { padding-inline:8px; font-size:.86rem; }
+  html:not(:lang(en))[data-look] #scene .see { padding-inline:0; }
+  html:not(:lang(en)) .choices label span { font-size:.81rem; }
+  html:is(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) .choices label span { font-size:.95rem; }
+  html:not(:lang(en)) .files { gap:0 12px; }
+}
+@media(min-width:790px) {
+  html:not(:lang(en)):not([data-look]) #scene { min-height:550px; height:auto; align-self:stretch; }
+}

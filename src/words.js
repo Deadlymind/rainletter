@@ -1,14 +1,19 @@
-import { words as english } from './english.js';
 import { centres } from './centres.js';
 
-export const locale = 'en';
+const pack = await globalThis.loadoutWords;
+export const locale = pack?.lang ?? 'en';
+const table = pack?.words ?? (await import('./english.js')).words;
 const pseudo = typeof location !== 'undefined' && new URL(location.href).searchParams.get('pseudo') === '1';
 function mark(value) {
   if (typeof value === 'string') return '⟦'+value+'⟧';
   if (Array.isArray(value)) return value.map(mark);
   return Object.fromEntries(Object.entries(value).map(([key,v])=>[key,mark(v)]));
 }
-export const words = pseudo ? mark(english) : english;
+export const words = pseudo ? mark(table) : table;
+for (const [path,variants] of Object.entries(pack?.forms ?? {})) {
+  const group = path.split('.')[0];
+  Object.assign(words[group],pseudo ? mark(variants) : variants);
+}
 export const cities = centres.map((point,i)=>[words.cities[i], ...point]);
 const number = new Intl.NumberFormat(locale);
 const forms = new Intl.PluralRules(locale);
@@ -19,7 +24,9 @@ export function format(pattern, fields) {
   return pattern.replace(/\{(\w+)\}/g, (_,key) => {
     if (!Object.hasOwn(fields,key)) throw new RangeError('Missing slot '+key);
     const value = fields[key];
-    return typeof value === 'number' ? number.format(value) : String(value);
+    if (typeof value !== 'number') return String(value);
+    const text = number.format(value);
+    return ['ar','ur'].includes(locale) ? '\u2066'+text+'\u2069' : text;
   });
 }
 export function plural(phrases,count) {
@@ -36,4 +43,19 @@ export function localise() {
       el[property] = value;
     }
   }
+  const home = new URL('https://rainletter.deadlymind.com/');
+  if (document.documentElement.dataset.look === 'new') home.searchParams.set('look','new');
+  if (locale !== 'en') home.searchParams.set('lang',locale);
+  if (document.body.classList.contains('notFound')) {
+    document.title = words.missing;
+    document.querySelector('a').href = home.pathname+home.search;
+    return;
+  }
+  if (locale !== 'en') document.title = words.title+' · '+words.description;
+  document.querySelector('link[rel=canonical]').href = home.href;
+  document.querySelector('meta[property="og:url"]').content = home.href;
+  for (const el of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')) el.content = document.title;
+  const art = locale === 'en' ? 'share.jpg' : 'social/'+locale+'.jpg';
+  for (const el of document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]')) el.content = new URL(art,home).href;
+  for (const el of document.querySelectorAll('a.brand, a[data-t="write"]')) el.href = home.pathname+home.search;
 }

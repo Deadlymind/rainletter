@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <script src="/language-start.js"></script>
   <meta name="theme-color" content="#f8f5eb">
   <title data-t="title">RainLetter</title>
   <link rel="canonical" href="https://rainletter.deadlymind.com/">
@@ -26,6 +27,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="./icon.svg">
   <script type="module" src="./src/app.js"></script>
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
   <button type="button" class="skip" data-t="skip"></button>
@@ -64,7 +66,7 @@
       </div>
       <div class="paper">
         <textarea id="message" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="chars"></textarea>
-        <div class="between minor"><span id="save"></span><span id="chars"></span></div>
+        <div class="between minor"><span id="save"></span><span data-numeric id="chars"></span></div>
       </div>
       <details id="personal">
         <summary data-t="personal"></summary>
@@ -97,7 +99,7 @@
       <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit"></span></label>
       <p class="minor clock" data-t="clock"></p>
       <span class="error" id="error" role="alert"></span>
-      <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span aria-hidden="true">→</span></button>
+      <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span class="go" aria-hidden="true">→</span></button>
       <div class="files">
         <button type="button" id="saveFile" class="link" data-t="saveFile"></button>
         <button type="button" id="loadFile" class="link" data-t="loadFile"></button>
@@ -146,7 +148,7 @@
     <form method="dialog"><button class="dismiss">×</button></form>
     <h2 id="made" data-t="made"></h2>
     <p id="summary"></p>
-    <label><span data-t="copyHint"></span><input id="url" type="text" readonly></label>
+    <label><span data-t="copyHint"></span><input dir="ltr" id="url" type="text" readonly></label>
     <div class="share">
       <button id="copy" class="primary" data-t="copy"></button>
       <button id="share" class="secondary" data-t="share" hidden></button>

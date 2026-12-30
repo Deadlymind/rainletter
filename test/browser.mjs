@@ -10,6 +10,7 @@ import { shuffled } from './han.mjs';
 import { repairs } from './repairs.mjs';
 import { serve } from '../tools/serve.mjs';
 
+const ready = page => page.waitForFunction(() => document.querySelector('[data-language]')?.options.length === 20);
 const base = 'http://127.0.0.1:4410/';
 const fixtures = JSON.parse(readFileSync(new URL('weather.json', import.meta.url)));
 const server = serve(4410, { localOnly: true });
@@ -74,6 +75,7 @@ try {
       await regression.close();
       const custom = await ctx.newPage();
       await custom.goto(base);
+      await ready(custom);
       const literal = '☔ مرحبا <img src=x onerror=alert(1)>';
       await custom.fill('#message',literal);
       await custom.click('#personal summary');
@@ -93,6 +95,7 @@ try {
       await custom.setInputFiles('#file',path);
       await custom.waitForFunction(msg=>document.querySelector('#message').value===msg,literal);
       await custom.reload();
+      await ready(custom);
       await custom.click('#make');
       const styled = await custom.inputValue('#url');
       const opened = readLink(styled);
@@ -115,7 +118,9 @@ try {
       await custom.close();
       const marked = await ctx.newPage();
       await marked.goto(base);
+      await ready(marked);
       await marked.goto(base+'?pseudo=1');
+      await ready(marked);
       await marked.click('#see');
       assert.match(await marked.textContent('#preview .prose'),/^⟦[\s\S]+⟧$/);
       await marked.click('#about');
@@ -123,6 +128,7 @@ try {
       await marked.close();
       const editor = await ctx.newPage();
       await editor.goto(base);
+      await ready(editor);
       for (const width of [1440, 360, 390]) {
         await editor.setViewportSize({ width, height: width > 600 ? 960 : 844 });
         assert.ok(await editor.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -143,6 +149,7 @@ try {
       assert.equal(await editor.textContent('#error'), t.explainDays);
       await editor.fill('#days', '31');
       await editor.reload();
+      await ready(editor);
       assert.equal(await editor.inputValue('#message'), chinese);
       assert.equal(await editor.inputValue('#days'), '31');
       await editor.focus('#make');

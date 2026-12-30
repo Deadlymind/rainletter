@@ -10,6 +10,14 @@ For a phone, the static files need an HTTPS origin. The service worker caches th
 
 The classic and [new design](https://rainletter.deadlymind.com/?look=new) share drafts, links and opened letters. The switch at the top sets a Loadout design cookie for one year. Switching back removes it. A shared link from the new design uses it for the visit. Both designs can be opened offline after the service worker finishes saving them. The new layout uses local [Newsreader](fonts/newsreader.OFL.txt) and [Manrope](fonts/manrope.OFL.txt) typefaces.
 
+## Language
+
+Use the globe in the header or in an open dialog. Both designs offer the same 20 languages. For example, [Arabic](https://rainletter.deadlymind.com/?lang=ar) and [Japanese](https://rainletter.deadlymind.com/?lang=ja) open directly. A language in the address takes priority, followed by your last selection, your browser languages and English. A first visit to each translation needs internet access. The app keeps English and the translations you use available offline once the browser has saved them.
+
+The example changes language. Your own words, drawing, link and deadline stay the same. A shared letter opens with the reader’s language settings. Draft files store the original text and the stationery choices. The folding card uses the language selected when you print.
+
+The local preview reads one language table at a time. The release job also writes translated HTML for both designs and their missing-page messages so that link previews can read the text before JavaScript runs.
+
 ## When it opens
 
 - Rain includes drizzle, rain showers and thunderstorms. First snow means the first time the reader checks while the current weather reports snow. There are no background checks.
@@ -52,6 +60,8 @@ Each longest sample is an original, complete 1,500-character letter with the lar
 The extended proof adds 26 stress cases. It includes 14 samples of 1,500 distinct Han characters drawn from a seeded shuffle covering every one of the 20,992 primary ideographs, random draws with replacement, consecutive characters, punctuation, and all four keys. The largest complete URL was 3,500 characters, including the same 47-character base and full place metadata. Truncation, extra characters and mutations in the text and metadata were rejected. A local Chrome check at 390 pixels also opened the copied 3,475-character loopback link with all 1,500 shuffled characters intact.
 
 `node test/conditions.mjs` checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. `node test/boundaries.mjs` covers exact distances and stale weather. `node test/extras.mjs` exercises 189 combinations of key and stationery, with and without a drawing, the QR capacity boundary, malformed drafts and 64 sunset cases. Browser tests include quota failure, saved draft files, keyboard drawing and simulated weather.
+
+The language checks compare the 19 translation files with the English table. On the runner, Chromium captures nine views per design, language and width at 320, 390 and 1,440 pixels. It checks the page bounds, labels, headings and selected pairs of elements for clipping or overlap. The Arabic, Japanese, Russian, German and Hindi journeys also reopen a downloaded draft, print a card to PDF and switch languages offline. Screenshots and draft files stay on the temporary runner.
 
 [Check next](https://github.com/Deadlymind/rainletter/actions/workflows/check.yml) runs proofs and Chromium, Firefox and WebKit checks, including Caddy routing, without publishing. Browser tests use saved replies and simulated positions. [Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs on main and packages the checked static site and checksum in the `live` release, which the production server follows.
 

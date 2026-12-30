@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-look="new">
+<html lang="en" dir="ltr" data-look="new">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <script src="/language-start.js"></script>
   <meta name="theme-color" content="#f8f5eb">
   <title data-t="title">RainLetter</title>
   <link rel="canonical" href="https://rainletter.deadlymind.com/">
@@ -30,6 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/newsreader.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
   <button type="button" class="skip" data-t="skip"></button>
@@ -83,7 +85,7 @@
       </div>
       <div class="paper">
         <textarea id="message" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="chars"></textarea>
-        <div class="between minor"><span id="save"></span><span id="chars"></span></div>
+        <div class="between minor"><span id="save"></span><span data-numeric id="chars"></span></div>
       </div>
       <details id="personal">
         <summary data-t="personal"></summary>
@@ -168,7 +170,7 @@
     <form method="dialog"><button class="dismiss">×</button></form>
     <h2 id="made" data-t="made"></h2>
     <p id="summary"></p>
-    <label><span data-t="copyHint"></span><input id="url" type="text" readonly></label>
+    <label><span data-t="copyHint"></span><input dir="ltr" id="url" type="text" readonly></label>
     <div class="share">
       <button id="copy" class="primary" data-t="copy"></button>
       <button id="share" class="secondary" data-t="share" hidden></button>

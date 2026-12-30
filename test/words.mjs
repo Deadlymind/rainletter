@@ -1,3 +1,4 @@
+import { languages, loadPack } from '../tools/packs.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { words, cities, plural, format } from '../src/words.js';
@@ -21,3 +22,5 @@ assert.equal(plural(words.tooLong,1),'Remove 1 more character.');
 assert.equal(plural(words.tooLong,1001),'Remove 1,001 more characters.');
 assert.throws(()=>format(words.summary,{key:'Rain'}));
 console.log('First paint and metadata agree with the English table.',cities.length,'cities.');
+for (const code of languages.slice(1)) await loadPack(code);
+console.log(languages.length,'languages checked for keys, slots, plurals and unexpected English.');

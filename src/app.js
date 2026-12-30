@@ -6,6 +6,7 @@ import { symbol, landscape } from './art.js';
 import { mountFrame, shareURL, modern } from './frame.mjs';
 import { stationery, draw, draftFiles, decorate } from './stationery.js';
 import { renderCard } from './card.js';
+import { keepView, takeView } from './view.js';
 
 const $ = selector => document.querySelector(selector);
 const date = ms => new Date(ms).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -18,6 +19,7 @@ const nearby = () => new Promise((resolve, reject) => {
 });
 const chooseCity = key => !['moon','place'].includes(key);
 let pending = false;
+const restored = takeView();
 $('.skip').onclick = () => $('main').focus();
 for (const el of document.querySelectorAll('canvas')) el.setAttribute('aria-label', t.drawing);
 
@@ -25,6 +27,7 @@ localise();
 $('#about').ariaLabel = $('#about').title = t.about;
 document.querySelectorAll('.dismiss').forEach(el => el.setAttribute('aria-label', t.close));
 function info(about) {
+  $('#info').dataset.topic = about ? 'about' : 'privacy';
   $('#infoTitle').textContent = about ? t.about : t.learn;
   const lines = about ? [...t.aboutSteps, ...t.details] : t.details;
   $('#infoText').replaceChildren(...lines.map(line => {
@@ -96,7 +99,7 @@ function writer() {
   }
   let example = true;
   let previous;
-  let preview = false;
+  let preview = !!restored?.preview;
   let finding = 0;
   const extras = stationery(t,update,()=>{ previous = snapshot(); });
   function fill(draft) {
@@ -229,6 +232,18 @@ function writer() {
     catch (e) { error(field, e.message === 'Drawing' ? t.inkLong : t.malformed); }
   };
   update();
+  if (restored) {
+    $('#personal').open = !!restored.personal;
+    if (restored.link) {
+      // Keep the exact original deadline and message, even for a sample
+      // whose translation would otherwise change the shared link.
+      try {
+        const letter = readLink(restored.link);
+        $('#make').focus({preventScroll:true});
+        showLink(letter);
+      } catch { /* An incomplete dialog state must never block editing. */ }
+    }
+  }
 }
 
 function reader() {
@@ -300,6 +315,7 @@ function reader() {
   if (key === 'sunset') $('#weatherHint').textContent = t.localSky;
   city.add(new Option(t.current, ''));
   cities.forEach(([name], index) => city.add(new Option(name, String(index))));
+  if (restored?.city && cities[restored.city]) city.value = restored.city;
   city.onchange = () => { answer.textContent = ''; };
 
   $('#check').onsubmit = async event => {
@@ -359,4 +375,6 @@ addEventListener('hashchange', () => {
   scrollTo(0, 0);
   location.reload();
 });
-mountFrame(t, {languages: {en:t.languageName}, pending: () => pending});
+mountFrame(t, {pending: () => pending});
+keepView(restored, () => pending);
+globalThis.loadoutShow?.();

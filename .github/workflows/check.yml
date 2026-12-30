@@ -27,7 +27,7 @@ jobs:
       - name: Check every script
         # Read as modules: "node --check file.js" lets broken module files pass.
         run: |
-          find src test tools vendor sw.js -name '*.js' -o -name '*.mjs' | while read -r file; do
+          find src test tools vendor sw.js language-start.js -name '*.js' -o -name '*.mjs' | while read -r file; do
             node --input-type=module --check < "$file" || { echo "Broken: $file"; exit 1; }
           done
 
@@ -48,7 +48,8 @@ jobs:
       - name: Prepare static files for both designs
         run: |
           mkdir site
-          cp -r index.html 404.html style.css new.css *.svg sw.js src vendor fonts _new app.webmanifest icon-*.png share.jpg site/
+          cp -r index.html 404.html style.css new.css *.svg sw.js src vendor fonts _new app.webmanifest icon-*.png share.jpg language-start.js locales locale.css social site/
+          node tools/pages.mjs
       - name: Exercise both designs with Caddy
         run: |
           echo "127.0.0.1 rainletter.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
@@ -60,3 +61,4 @@ jobs:
             sleep 1
           done
           node test/design.mjs
+          node test/languages.mjs
