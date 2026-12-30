@@ -5,27 +5,50 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f8f5eb">
-  <title>RainLetter</title>
+  <title data-t="title">RainLetter</title>
+  <link rel="canonical" href="https://rainletter.deadlymind.com/">
+  <meta name="description" content="Send a letter that waits for rain.">
+  <meta property="og:title" content="RainLetter">
+  <meta property="og:description" content="Send a letter that waits for rain.">
+  <meta property="og:url" content="https://rainletter.deadlymind.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://rainletter.deadlymind.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A sealed envelope over a rainy bay">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RainLetter">
+  <meta name="twitter:description" content="Send a letter that waits for rain.">
+  <meta name="twitter:image" content="https://rainletter.deadlymind.com/share.jpg">
+  <meta name="twitter:image:alt" content="A sealed envelope over a rainy bay">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="./icon.svg">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
+  <button type="button" class="skip" data-t="skip"></button>
   <header>
     <a href="./" class="brand"><img src="./icon.svg" width="40" height="40" alt="">RainLetter</a>
-    <button id="about" class="link" data-t="about"></button>
+    <button id="about" class="link" data-t="about">How it works</button>
+    <label class="language">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select data-language></select>
+    </label>
   </header>
   <noscript data-t="noScript">Send a letter that waits for rain. Turn on JavaScript to write or read one.</noscript>
-  <main>
+  <main tabindex="-1">
     <section id="scene">
       <div id="landscape" aria-hidden="true"></div>
       <div id="view">
         <h1 id="caption">Open when it rains</h1>
-        <img id="envelope" src="./envelope.svg" alt="">
+        <img id="envelope" src="envelope.svg" alt="">
       </div>
       <article id="preview" hidden>
         <h2 data-t="previewing"></h2>
-        <div class="prose" tabindex="0" dir="auto"></div>
+        <div class="scroll" tabindex="0"><div class="prose" dir="auto"></div>
+        <canvas id="inkPreview" width="510" height="256" hidden></canvas></div>
       </article>
       <button class="see" id="see">Preview opening</button>
     </section>
@@ -39,6 +62,21 @@
         <textarea id="message" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="chars"></textarea>
         <div class="between minor"><span id="save"></span><span id="chars"></span></div>
       </div>
+      <details id="personal">
+        <summary data-t="personal"></summary>
+        <div class="fields">
+          <label><span data-t="paper"></span><select id="paper"></select></label>
+          <label><span data-t="seal"></span><select id="seal"></select></label>
+          <label><span data-t="hand"></span><select id="hand"></select></label>
+        </div>
+        <p class="minor" id="padHint" data-t="padHint"></p>
+        <canvas id="pad" width="510" height="256" tabindex="0" aria-describedby="padHint"></canvas>
+        <div class="between">
+          <button type="button" class="link" id="undoStroke" data-t="stroke"></button>
+          <button type="button" class="link" id="erase" data-t="erase"></button>
+        </div>
+        <span id="inkStatus" class="minor" role="status"></span>
+      </details>
       <fieldset id="keys">
         <legend class="heading" data-t="trigger"></legend>
         <div class="choices"></div>
@@ -56,6 +94,12 @@
       <p class="minor clock" data-t="clock"></p>
       <span class="error" id="error" role="alert"></span>
       <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span aria-hidden="true">→</span></button>
+      <div class="files">
+        <button type="button" id="saveFile" class="link" data-t="saveFile"></button>
+        <button type="button" id="loadFile" class="link" data-t="loadFile"></button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+        <span id="fileStatus" role="status" class="minor"></span>
+      </div>
     </form>
     <section id="reader" hidden>
       <h2 id="readerTitle" tabindex="-1"></h2>
@@ -73,6 +117,7 @@
       </div>
       <article id="opened" hidden>
         <div class="prose" dir="auto"></div>
+        <canvas id="inkRead" width="510" height="256" hidden></canvas>
         <p id="remember" class="minor"></p>
       </article>
       <p id="broken" data-t="badHint" hidden></p>
@@ -104,9 +149,16 @@
     </div>
     <div role="status" id="copied"></div>
     <a id="test" class="link" data-t="test"></a>
+    <button class="secondary" id="print" data-t="print"></button>
+    <p class="minor" id="printHint" data-t="printHint"></p>
     <p id="local" data-t="local" class="minor" hidden></p>
     <p id="longLink" data-t="longLink" class="minor" hidden></p>
     <strong data-t="warning"></strong>
   </dialog>
+  <div id="card" hidden>
+    <div class="back"><img id="cardSeal" src="envelope.svg" alt=""><strong data-t="title"></strong><small data-t="scan"></small></div>
+    <div class="front"><h2></h2><svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path fill="black"/></svg><p></p></div>
+    <small data-t="fold"></small>
+  </div>
 </body>
 </html>

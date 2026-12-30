@@ -1,6 +1,6 @@
 # RainLetter
 
-Write a letter, choose what opens it, and send one link. The reader sees a sealed envelope and can check for rain, the first snow, a full moon or a visit within 100 metres of a spot. Every letter also has an opening date.
+[Open RainLetter](https://rainletter.deadlymind.com/). Write a letter, choose what opens it and send one link. The reader sees a sealed envelope. Every letter has a key and an opening date.
 
 ## Start locally
 
@@ -11,10 +11,19 @@ For a phone, the static files need an HTTPS origin. The service worker caches th
 ## When it opens
 
 - Rain includes drizzle, rain showers and thunderstorms. First snow means the first time the reader checks while the current weather reports snow. There are no background checks.
+- Warm day means the first daylight check with a temperature of at least 20 °C. Clear night requires nighttime, a clear sky code and zero reported cloud cover.
+- Sunset works for the hour after the estimated downward crossing of −0.833° solar altitude at the reader's position or chosen city. It runs locally. Terrain, refraction and the approximate solar model can shift sunset. Polar regions may have days without one.
+- New and cached weather reports need a valid UTC timestamp no more than 30 minutes old or five minutes ahead. Check your device clock if reports are rejected.
 - A weather check uses the reader’s location or one of the city centres listed in the app. Reports come from [Open-Meteo](https://open-meteo.com/), using its [weather codes](https://open-meteo.com/en/docs). Local conditions may differ, especially in passing showers.
 - Full moon means the reader’s entire local calendar day of the estimated full moon, based on the Moon and Sun reaching opposite ecliptic longitudes. The approximation can be a day off near midnight.
 - For a place, the sender enters a latitude and longitude or uses their current position. The reader checks the distance with their device. Both GPS checks for this key ask for a new fix if the device reports uncertainty over 100 metres. A fix can still be wrong.
 - A letter opens automatically after 30 days by default. Choose 1 to 3,650 whole days, each 24 hours from link creation. This uses the device clock. Reopening the same link works in the same browser profile until site data is removed.
+
+## Paper and files
+
+- Choose one of three papers, seals and writing styles. Available cursive faces depend on the reader's device. Sketch a small picture with a finger, mouse, or the arrow keys and Space. The drawing uses at most 480 bytes. Shorten the message or sketch if the combined link exceeds 3,500 characters.
+- Save a draft as a RainLetter JSON file and open it again or drop it on the editor. This includes entered coordinates, even if another key is selected. Drafts and one undo are kept in this tab. Save a file before closing the tab or if the browser reports a storage problem.
+- After making the link, choose **Print folding card**. Cut and fold with the printed side out. Test the QR code before giving the card away. A single QR code can hold at most 2,953 ASCII bytes in byte mode. Send longer links directly. The QR encoder is Kazuhiko Arase's [QR Code Generator](vendor/LICENSE.txt).
 
 ## Privacy and limits
 
@@ -40,8 +49,8 @@ Each longest sample is an original, complete 1,500-character letter with the lar
 
 The extended proof adds 26 stress cases. It includes 14 samples of 1,500 distinct Han characters drawn from a seeded shuffle covering every one of the 20,992 primary ideographs, random draws with replacement, consecutive characters, punctuation, and all four keys. The largest complete URL was 3,500 characters, including the same 47-character base and full place metadata. Truncation, extra characters and mutations in the text and metadata were rejected. A local Chrome check at 390 pixels also opened the copied 3,475-character loopback link with all 1,500 shuffled characters intact.
 
-`node test/conditions.mjs` also checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. Local Chrome checks covered the example, link dialog and reader at widths of 360, 390 and 1440 pixels.
+`node test/conditions.mjs` checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. `node test/boundaries.mjs` covers exact distances and stale weather. `node test/extras.mjs` exercises 189 combinations of key and stationery, with and without a drawing, the QR capacity boundary, malformed drafts and 64 sunset cases. Browser tests include quota failure, saved draft files, keyboard drawing and simulated weather.
 
 [Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs the proof and browser tests for Chromium, Firefox and WebKit on every push to main. Browser tests use saved replies and simulated positions. A passing run packages the static site and checksum in the `live` release. It does not deploy a site.
 
-**Not tested** on physical phones, on a real rainy or snowy day, with live weather replies, at a real GPS boundary or through third-party messaging services. The local moon model has no long-term ephemeris accuracy guarantee.
+**Not tested** on physical phones or paper, on a real rainy or snowy day, with live weather replies, at a real GPS boundary or through third-party messaging services. The local moon model has no long-term ephemeris accuracy guarantee.

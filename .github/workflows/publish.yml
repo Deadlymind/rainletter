@@ -36,6 +36,7 @@ jobs:
           node test/proof.mjs
           node test/conditions.mjs
           node test/boundaries.mjs
+          node test/extras.mjs
 
       - name: Test the app in Chromium, Firefox and WebKit
         run: |
@@ -46,7 +47,7 @@ jobs:
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css icon.svg envelope.svg sw.js src site
+          cp -r index.html 404.html style.css *.svg sw.js src vendor app.webmanifest icon-*.png share.jpg site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 

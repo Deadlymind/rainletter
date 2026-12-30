@@ -1,4 +1,7 @@
 const glyphs = {
+  warm: '<circle cx="16" cy="16" r="7"/><path d="M16 1v4m0 22v4M1 16h4m22 0h4M5 5l3 3m16 16 3 3M5 27l3-3M24 8l3-3"/>',
+  clear: '<path d="M15 3a13 13 0 1 0 14 17A12 12 0 0 1 15 3ZM24 3v8m-4-4h8"/>',
+  sunset: '<path d="M2 20h28M6 24h20M11 28h10M8 20a8 8 0 0 1 16 0M16 3v4M3 9l3 3m20 0 3-3"/>',
   rain: '<path d="M9 18a5 5 0 1 1 .8-10A7.2 7.2 0 0 1 23 10a4 4 0 0 1 1 8H9ZM11 22l-2 4m8-4-2 6m8-6-2 4"/>',
   snow: '<path d="M16 2v28M4 9l24 14M4 23 28 9M12 5l4 4 4-4M12 27l4-4 4 4M5 14l5-2-1-5m14 18-1-5 5-2M5 18l5 2-1 5M23 7l-1 5 5 2"/>',
   moon: '<circle cx="16" cy="16" r="12"/><path d="M15 8a8.5 8.5 0 0 0-7 8M18 21h1m2-4h1"/>',
@@ -16,7 +19,7 @@ export function landscape(key) {
   const snow = key === 'snow', moon = key === 'moon', rain = key === 'rain';
   const horizon = snow ? '#e1ebeb' : moon ? '#ada7c4' : '#ffb27d';
   const mist = snow ? '#93aebb' : moon ? '#475178' : '#729395';
-  const sky = moon ? '#101637' : '#0e3040';
+  const sky = moon || key === 'clear' ? '#101637' : key === 'sunset' ? '#702851' : key === 'warm' ? '#125f79' : '#0e3040';
   let air = '', coast = '', sea = '';
   for (let i = 0; i < 320; i++) {
     const x = pick(680), y = pick(484);
@@ -25,6 +28,8 @@ export function landscape(key) {
       : `<circle cx="${x}" cy="${y}" r="${snow ? pick(3)+1 : 1}" opacity="${colour}"/>`;
   }
   if (moon) air += '<circle cx="509" cy="171" r="77" opacity=".1"/><circle cx="509" cy="171" r="59" opacity=".12"/><circle cx="509" cy="171" r="43"/>';
+  if (key === 'sunset' || key === 'warm') air += '<circle cx="365" cy="425" r="41" fill="#ffe2a2"/>';
+  if (key === 'clear') air += '<path d="M530 114a40 40 0 1 0 25 63 36 36 0 0 1-25-63Z"/>';
   for (let i = 0; i < 290; i++) {
     const y = pick(206), x = pick(660);
     const glint = Math.abs(x - 355) < 40 + rand() * (110 - y/2);
@@ -47,7 +52,7 @@ export function landscape(key) {
       </linearGradient>
       <linearGradient id="beam"><stop stop-color="#ffdd8a" stop-opacity=".82"/><stop offset="1" stop-color="#ffe5b2" stop-opacity="0"/></linearGradient>
       <radialGradient id="lamp"><stop stop-color="#fff8bc"/><stop offset=".15" stop-color="#ffc967" stop-opacity=".8"/><stop offset="1" stop-color="#ff9b36" stop-opacity="0"/></radialGradient>
-      <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <filter id="coastGrain"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
     </defs>
     <path fill="url(#sky)" d="M0 0H640V480H0Z"/>
     <g fill="#10334c" opacity=".26">
@@ -83,6 +88,6 @@ export function landscape(key) {
     <path fill="none" stroke="#cce8dc" opacity=".54" stroke-width="2" d="M0 596l145-3 41-5-30-1m271-12-42 4 66 3 98 1 27 4 72 3M196 514l80-6-17-4"/>
     <g fill="#fff6d8">${air}</g>
     <path fill="#082331" opacity=".95" d="M0 604Q47 652 122 643L186 670H0ZM640 585 539 639 463 658 414 670H640Z"/>
-    <path d="M0 0H640V670H0Z" filter="url(#paper)" opacity=".13"/>
+    <path d="M0 0H640V670H0Z" filter="url(#coastGrain)" opacity=".13"/>
   </svg>`;
 }

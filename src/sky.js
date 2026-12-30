@@ -1,4 +1,4 @@
-import { weatherKey } from './weather.js';
+import { weatherKey, weatherOpens } from './weather.js';
 
 export const day = 86400000;
 const radians = Math.PI / 180;
@@ -37,6 +37,30 @@ export function metres([lat, lon], [otherLat, otherLon]) {
   return Math.round(1e6 * 12742000 * Math.asin(Math.sqrt(Math.min(1, a)))) / 1e6;
 }
 
+// Same low-precision sun as the lunar model. A sunset is a downward
+// crossing of −0.833° (upper edge and approximate refraction). Work in UTC
+// so that changing the phone's time zone does not move the sun.
+export function atSunset([lat, lon], now = Date.now()) {
+  const cos = x => Math.cos(x * radians);
+  function above(ms) {
+    const d = ms / day - 10957.5;
+    const m = 357.529 + .98560028 * d;
+    const lambda = 280.459 + .98564736 * d + 1.915 * sin(m) + .02 * sin(2*m);
+    const tilt = 23.439 - 0.00000036 * d;
+    const h = 280.46061837 + 360.98564736629 * d + lon;
+    const z = sin(lat)*sin(tilt)*sin(lambda)
+      + cos(lat)*(cos(h)*cos(lambda) + sin(h)*cos(tilt)*sin(lambda));
+    return z > sin(-.833);
+  }
+  let previous = above(now - 3600000);
+  for (let minutes = 59; minutes >= 0; minutes--) {
+    const current = above(now - minutes*60000);
+    if (previous && !current) return true;
+    previous = current;
+  }
+  return false;
+}
+
 // About five kilometres between grid centres in each direction, including at high latitudes.
 export function roundedPlace([lat, lon]) {
   const latitude = Math.round(lat * 4004 / 180) * 180 / 4004;
@@ -58,22 +82,26 @@ export function verifyReport(answer, now = Date.now()) {
       now - time > 30 * 60000 || time - now > fresh) throw new RangeError('Weather time');
 }
 
-export async function checkSky(point, signal) {
+export async function checkSky(point, signal, key = 'rain') {
+  function validate(answer) {
+    verifyReport(answer);
+    weatherOpens(key,answer);
+  }
   const [latitude, longitude] = roundedPlace(point);
   const cell = latitude + ',' + longitude;
   let last;
   try { last = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
   const age = Date.now() - last?.at;
   if (last?.cell === cell && age >= 0 && age < fresh) {
-    try { verifyReport(last.answer); return last; } catch {}
+    try { validate(last.answer); return last; } catch {}
   }
   if (!navigator.onLine) throw new Error('Offline');
   const url = new URL('https://api.open-meteo.com/v1/forecast');
-  url.search = new URLSearchParams({ latitude, longitude, current: 'weather_code' });
+  url.search = new URLSearchParams({ latitude, longitude, current: 'weather_code,temperature_2m,cloud_cover,is_day' });
   const response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok) throw new Error('Weather unavailable');
   const answer = await response.json();
-  verifyReport(answer);
+  validate(answer);
   const record = { cell, at: Date.now(), answer };
   try { localStorage.setItem(cacheKey, JSON.stringify(record)); } catch {}
   return record;

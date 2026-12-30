@@ -58,6 +58,47 @@ try {
       const checks = await regression.evaluate(repairs);
       assert.ok(Object.values(checks).every(Boolean), JSON.stringify(checks));
       await regression.close();
+      const custom = await ctx.newPage();
+      await custom.goto(base);
+      const literal = '☔ مرحبا <img src=x onerror=alert(1)>';
+      await custom.fill('#message',literal);
+      await custom.click('#personal summary');
+      for(const name of ['paper','seal','hand']) await custom.selectOption('#'+name,'2');
+      await custom.focus('#pad');
+      for(const key of ['Space','ArrowUp','ArrowRight','Space']) await custom.keyboard.press(key);
+      await custom.check('input[value=warm]');
+      const saving = custom.waitForEvent('download');
+      await custom.click('#saveFile');
+      const path = await (await saving).path();
+      const draft = JSON.parse(readFileSync(path,'utf8'));
+      assert.equal(draft.drawing.length,6);
+      assert.equal(draft.text,literal);
+      await custom.click('#erase');
+      await custom.click('#undo');
+      await custom.fill('#message','Different');
+      await custom.setInputFiles('#file',path);
+      await custom.waitForFunction(msg=>document.querySelector('#message').value===msg,literal);
+      await custom.reload();
+      await custom.click('#make');
+      const styled = await custom.inputValue('#url');
+      const opened = readLink(styled);
+      assert.deepEqual(opened.drawing,draft.drawing);
+      for(const name of ['paper','seal','hand']) assert.equal(opened[name],2);
+      await custom.evaluate(() => { window.print = ()=>{}; });
+      await custom.click('#print');
+      assert((await custom.getAttribute('#card path','d')).length > 500);
+      assert.equal(await custom.innerText('#card h2'), t.sealed.warm);
+      const recipient = await ctx.newPage();
+      await recipient.goto(styled);
+      await recipient.evaluate(() => {
+        window.fetch = async () => new Response(JSON.stringify({ current:{ time:new Date().toISOString().slice(0,16),temperature_2m:20,weather_code:1,is_day:1 } }));
+      });
+      await recipient.selectOption('#city',{label:'Madrid'});
+      await recipient.click('#look');
+      await recipient.waitForSelector('#inkRead');
+      assert.equal(await recipient.textContent('#opened .prose'),literal);
+      await recipient.close();
+      await custom.close();
       const editor = await ctx.newPage();
       await editor.goto(base);
       for (const width of [1440, 360, 390]) {
@@ -176,7 +217,18 @@ try {
       await late.waitForSelector('#opened');
       const damaged = await reader(link.slice(0, -1));
       await damaged.waitForSelector('#broken');
-      await first.waitForFunction(() => !!navigator.serviceWorker.controller);
+      // WebKit suspends requestAnimationFrame on a background reader tab.
+      await first.bringToFront();
+      try {
+        await first.waitForFunction(() => !!navigator.serviceWorker.controller, null, {polling:100});
+      } catch (error) {
+        console.log(engine.name(), await first.evaluate(async () => ({
+          visibility: document.visibilityState, caches: await caches.keys(),
+          workers: (await navigator.serviceWorker.getRegistrations()).map(r => [r.scope, r.active?.state, r.installing?.state]),
+          controlled: !!navigator.serviceWorker.controller
+        })),errors);
+        throw error;
+      }
       await ctx.setOffline(true);
       await first.reload();
       await first.waitForSelector('#opened');

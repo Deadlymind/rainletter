@@ -1,5 +1,5 @@
 export const limit = 1500;
-export const keys = ['rain', 'snow', 'moon', 'place'];
+export const keys = ['rain', 'snow', 'moon', 'place', 'warm', 'clear', 'sunset'];
 const check = ok => { if (!ok) throw new RangeError('Invalid letter'); };
 
 function checksum(bytes) {
@@ -85,6 +85,33 @@ function unpack(bytes) {
   return text;
 }
 
+// 7 keys × 3 papers × 3 seals × 3 hands fit in one byte. The original
+// four keys and default stationery keep their original numbers.
+function styleByte({ key, paper = 0, seal = 0, hand = 0 }) {
+  for (const n of [paper, seal, hand]) check([0, 1, 2].includes(n));
+  return keys.indexOf(key) + 7 * (paper + 3 * seal + 9 * hand);
+}
+function attributes(n) {
+  check(n < 189);
+  const result = { key: keys[n % 7] };
+  for (const name of ['paper','seal','hand']) {
+    n = Math.floor(n / (name === 'paper' ? 7 : 3));
+    if (n % 3) result[name] = n % 3;
+  }
+  return result;
+}
+
+export const inkLimit = 480;
+export function validInk(drawing) {
+  if (!Array.isArray(drawing) || drawing.length > inkLimit) return false;
+  for (let i = 0; i < drawing.length;) {
+    if (drawing[i] === 255 && i > 0) i++;
+    const x = drawing[i++], y = drawing[i++];
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 254 || y < 0 || y > 127) return false;
+  }
+  return true;
+}
+
 function validate({ text, key, until, place }) {
   check(typeof text === 'string' && text.length <= 2 * limit && text.trim() &&
     !/[\uD800-\uDFFF]/u.test(text) && [...text].length <= limit);
@@ -144,7 +171,7 @@ function denseHash(points, header) {
   // characters and always ends in a letter or digit, even after punctuation.
   const fields = new Uint8Array(29);
   fields.set(header.subarray(1));
-  fields[0] &= 3;
+  if (header[0] === 1) fields[0] &= 3;
   new DataView(fields.buffer).setUint32(25, denseChecksum(fields, body));
   return '2' + body + base64url(fields);
 }
@@ -154,8 +181,8 @@ function readDense(hash) {
   const fields = from64(hash.slice(-39));
   const body = hash.slice(1, -39);
   const view = new DataView(fields.buffer);
-  check(fields[0] < 4 && body[0] !== digits[0] && view.getUint32(25) === denseChecksum(fields, body));
-  const letter = { key: keys[fields[0]], until: view.getFloat64(1) };
+  check(body[0] !== digits[0] && view.getUint32(25) === denseChecksum(fields, body));
+  const letter = { ...attributes(fields[0]), until: view.getFloat64(1) };
   if (letter.key === 'place') letter.place = [view.getFloat64(9), view.getFloat64(17)];
   else check(fields.subarray(9, 25).every(n => n === 0));
   let value = 0n;
@@ -177,6 +204,20 @@ function readDense(hash) {
 }
 
 export function makeLink(base, letter) {
+  const link = messageLink(base, letter);
+  if (!letter.drawing) return link;
+  const { drawing } = letter;
+  check(validInk(drawing) && drawing.length);
+  const url = new URL(link), body = url.hash.slice(1);
+  const bytes = new Uint8Array(drawing.length + 4);
+  bytes.set(drawing);
+  new DataView(bytes.buffer).setUint32(drawing.length, checksum([...drawing, ...new TextEncoder().encode(body)]));
+  url.hash = '3' + base64url(bytes) + '.' + body;
+  if (url.href.length > 3500) throw new RangeError('Drawing');
+  return url.href;
+}
+
+function messageLink(base, letter) {
   validate(letter);
   const { text, key, until, place } = letter;
   const raw = new TextEncoder().encode(text);
@@ -186,14 +227,15 @@ export function makeLink(base, letter) {
   const header = place ? 26 : 10;
   const bytes = new Uint8Array(header + body.length + 4);
   const view = new DataView(bytes.buffer);
-  bytes[0] = 1;
-  bytes[1] = keys.indexOf(key) + (body === raw ? 4 : 0);
+  const style = styleByte(letter);
+  bytes[0] = style < 4 ? 1 : body === raw ? 4 : 3;
+  bytes[1] = style < 4 && body === raw ? style + 4 : style;
   view.setFloat64(2, until);
   if (place) { view.setFloat64(10, place[0]); view.setFloat64(18, place[1]); }
   bytes.set(body, header);
   view.setUint32(header + body.length, checksum(bytes.subarray(0, -4)));
   const url = new URL(base);
-  url.search = '';
+  url.search = url.searchParams.get('look') === 'new' ? '?look=new' : '';
   url.hash = base64url(bytes);
   if (url.href.length > 3500) {
     const alternate = denseHash(points, bytes.subarray(0, header));
@@ -204,16 +246,28 @@ export function makeLink(base, letter) {
 
 export function readLink(link) {
   const hash = new URL(link).hash.slice(1);
+  if (hash[0] !== '3') return readMessage(hash);
+  const cut = hash.indexOf('.');
+  check(cut > 1 && cut <= 650 && hash.length <= 3500);
+  const bytes = from64(hash.slice(1,cut));
+  const drawing = Array.from(bytes.slice(0,-4)), body = hash.slice(cut + 1);
+  check(drawing.length && validInk(drawing));
+  check(new DataView(bytes.buffer).getUint32(drawing.length) === checksum([...drawing,...new TextEncoder().encode(body)]));
+  return { ...readMessage(body), drawing };
+}
+
+function readMessage(hash) {
   check(hash.length <= 8040);
   if (hash[0] === '2') return readDense(hash);
   const bytes = from64(hash);
   const view = new DataView(bytes.buffer);
-  check(bytes.length > 14 && bytes[0] === 1 && bytes[1] < 8);
+  check(bytes.length > 14 && (bytes[0] === 1 ? bytes[1] < 8 : [3,4].includes(bytes[0])));
   check(view.getUint32(bytes.length - 4) === checksum(bytes.subarray(0, -4)));
-  const letter = { key: keys[bytes[1] & 3], until: view.getFloat64(2) };
+  const letter = { ...attributes(bytes[0] === 1 ? bytes[1] & 3 : bytes[1]), until: view.getFloat64(2) };
   if (letter.key === 'place') letter.place = [view.getFloat64(10), view.getFloat64(18)];
   const body = bytes.subarray(letter.place ? 26 : 10, -4);
-  letter.text = (bytes[1] & 4) ? new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(body) : unpack(body);
+  const raw = bytes[0] === 1 ? bytes[1] & 4 : bytes[0] === 4;
+  letter.text = raw ? new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(body) : unpack(body);
   validate(letter);
   return letter;
 }
