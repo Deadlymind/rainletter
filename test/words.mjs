@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { words, cities, plural, format } from '../src/words.js';
 const read = name => readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const lookup = path => path.split('.').reduce((obj,name) => obj[name],words);
-for(const page of ['index.html','404.html']) {
+for(const page of ['index.html','404.html','_new/index.html','_new/404.html']) {
   const html = read(page);
   for (const [,key,copy] of html.matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) {
     assert.equal(typeof lookup(key),'string',key);

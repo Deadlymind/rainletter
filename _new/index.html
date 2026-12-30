@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-look="new">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f8f5eb">
+  <title data-t="title">RainLetter</title>
+  <link rel="canonical" href="https://rainletter.deadlymind.com/">
+  <meta name="description" data-content="description" content="Send a letter that waits for rain.">
+  <meta property="og:title" data-content="title" content="RainLetter">
+  <meta property="og:description" data-content="description" content="Send a letter that waits for rain.">
+  <meta property="og:url" content="https://rainletter.deadlymind.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://rainletter.deadlymind.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" data-content="shareAlt" content="A sealed envelope over a rainy bay">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" data-content="title" content="RainLetter">
+  <meta name="twitter:description" data-content="description" content="Send a letter that waits for rain.">
+  <meta name="twitter:image" content="https://rainletter.deadlymind.com/share.jpg">
+  <meta name="twitter:image:alt" data-content="shareAlt" content="A sealed envelope over a rainy bay">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./icon.svg">
+  <script type="module" src="./src/app.js"></script>
+  <link rel="stylesheet" href="/new.css">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/newsreader.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+</head>
+<body>
+  <button type="button" class="skip" data-t="skip"></button>
+  <header>
+    <a href="./" class="brand"><img src="/src/new/mark.svg" width="40" height="40" alt=""><span data-t="title">RainLetter</span></a>
+    <button id="about" class="link"><span data-t="about">How it works</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 2v2"/></svg></button>
+    <a data-switch href="/?look=classic">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="6" height="18" rx="2"/><path d="m9 11 6-6 4 4-10 10m6-5h6v7H6M6 16v2"/></svg>
+      <span data-t="classicDesign">Classic design</span>
+    </a>
+    <label class="language">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select data-language></select>
+    </label>
+    <button data-theme-toggle type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path class="night" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>
+        <g class="day"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+      </svg>
+    </button>
+  </header>
+  <noscript data-t="noScript">Send a letter that waits for rain. Turn on JavaScript to write or read one.</noscript>
+  <main tabindex="-1">
+    <section id="scene">
+      <div id="view">
+        <h1 id="caption" data-t="sealed.rain">Open when it rains</h1>
+        <div class="airmail" aria-hidden="true">
+          <div class="stamp">
+            <div class="sky"><img src="/src/new/stamp.svg" width="640" height="280" alt=""></div>
+            <img id="envelope" src="envelope.svg" alt="">
+          </div>
+          <div id="postmark"></div>
+          <svg class="waves" viewBox="0 0 144 62" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 6q28-9 63 2t79 1M1 19q28-9 63 2t79 1M1 32q28-9 63 2t79 1M1 45q28-9 63 2t79 1"/>
+          </svg>
+        </div>
+      </div>
+      <article id="preview" hidden>
+        <h2 data-t="previewing"></h2>
+        <div class="scroll" tabindex="0"><div class="prose" dir="auto"></div>
+        <canvas id="inkPreview" width="510" height="256" hidden></canvas></div>
+      </article>
+      <button class="see" id="see" data-t="preview">Preview opening</button>
+    </section>
+    <form id="writer" novalidate>
+      <div class="compose">
+      <div class="between">
+        <label for="message" class="heading" data-t="letter">Your letter</label>
+        <button type="button" id="undo" class="link" data-t="undo" hidden></button>
+        <button type="button" id="reset" class="link"></button>
+      </div>
+      <div class="paper">
+        <textarea id="message" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="chars"></textarea>
+        <div class="between minor"><span id="save"></span><span id="chars"></span></div>
+      </div>
+      <details id="personal">
+        <summary data-t="personal"></summary>
+        <div class="fields">
+          <label><span data-t="paper"></span><select id="paper"></select></label>
+          <label><span data-t="seal"></span><select id="seal"></select></label>
+          <label><span data-t="hand"></span><select id="hand"></select></label>
+        </div>
+        <p class="minor" id="padHint" data-t="padHint"></p>
+        <canvas id="pad" width="510" height="256" tabindex="0" aria-describedby="padHint"></canvas>
+        <div class="between">
+          <button type="button" class="link" id="undoStroke" data-t="stroke"></button>
+          <button type="button" class="link" id="erase" data-t="erase"></button>
+        </div>
+        <span id="inkStatus" class="minor" role="status"></span>
+      </details>
+      </div>
+      <div class="options">
+      <fieldset id="keys">
+        <legend class="heading" data-t="trigger"></legend>
+        <div class="choices"></div>
+      </fieldset>
+      <p id="keyHint" class="minor"></p>
+      <div id="coordinates" hidden>
+        <div class="fields">
+          <label><span data-t="latitude"></span><input id="lat" type="number" step="any" min="-90" max="90" data-placeholder="latRange"></label>
+          <label><span data-t="longitude"></span><input id="lon" type="number" step="any" min="-180" max="180" data-placeholder="lonRange"></label>
+        </div>
+        <button type="button" class="link" id="here" data-t="here"></button>
+        <span id="status" class="minor" role="status"></span>
+      </div>
+      <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit"></span></label>
+      <p class="minor clock" data-t="clock"></p>
+      <span class="error" id="error" role="alert"></span>
+      <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span></button>
+      <div class="files">
+        <button type="button" id="saveFile" class="link" data-t="saveFile"></button>
+        <button type="button" id="loadFile" class="link" data-t="loadFile"></button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+        <span id="fileStatus" role="status" class="minor"></span>
+      </div>
+      </div>
+    </form>
+    <section id="reader" hidden>
+      <h2 id="readerTitle" tabindex="-1"></h2>
+      <div id="locked">
+        <p id="waiting"></p>
+        <p id="deadline"></p>
+        <p class="minor" data-t="clock"></p>
+        <p id="clockWarning" role="alert" data-t="clockWarning" hidden></p>
+        <form id="check">
+          <label id="location"><span data-t="city"></span><select id="city"></select></label>
+          <button type="submit" id="look" class="primary"></button>
+          <p class="answer" id="answer" role="status"></p>
+          <p id="weatherHint" data-t="weatherHint" class="minor"></p>
+        </form>
+      </div>
+      <article id="opened" hidden>
+        <div class="prose" dir="auto"></div>
+        <canvas id="inkRead" width="510" height="256" hidden></canvas>
+        <p id="remember" class="minor"></p>
+      </article>
+      <p id="broken" data-t="badHint" hidden></p>
+      <a href="./" class="link" data-t="write"></a>
+    </section>
+  </main>
+  <footer>
+    <div><span data-t="privacy"></span> <button class="link" id="privacy" data-t="learn"></button></div>
+    <nav>
+      <a href="https://open-meteo.com/" data-t="credit"></a>
+      <a href="https://github.com/Deadlymind/rainletter" data-t="github"></a>
+      <a href="https://deadlymind.com/en/loadout" data-t="loadout"></a>
+    </nav>
+  </footer>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <form method="dialog"><button class="dismiss">×</button></form>
+    <h2 id="infoTitle"></h2>
+    <div id="infoText"></div>
+    <strong data-t="warning"></strong>
+  </dialog>
+  <dialog id="send" aria-labelledby="made">
+    <form method="dialog"><button class="dismiss">×</button></form>
+    <h2 id="made" data-t="made"></h2>
+    <p id="summary"></p>
+    <label><span data-t="copyHint"></span><input id="url" type="text" readonly></label>
+    <div class="share">
+      <button id="copy" class="primary" data-t="copy"></button>
+      <button id="share" class="secondary" data-t="share" hidden></button>
+    </div>
+    <div role="status" id="copied"></div>
+    <a id="test" class="link" data-t="test"></a>
+    <button class="secondary" id="print" data-t="print"></button>
+    <p class="minor" id="printHint" data-t="printHint"></p>
+    <p id="local" data-t="local" class="minor" hidden></p>
+    <p id="longLink" data-t="longLink" class="minor" hidden></p>
+    <strong data-t="warning"></strong>
+  </dialog>
+  <div id="card" hidden>
+    <div class="back"><img id="cardSeal" src="envelope.svg" alt=""><strong data-t="title"></strong><small data-t="scan"></small></div>
+    <div class="front"><h2></h2><svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path fill="black"/></svg><p></p></div>
+    <small data-t="fold"></small>
+  </div>
+</body>
+</html>

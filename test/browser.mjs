@@ -23,6 +23,9 @@ try {
       // Replace weather and position APIs before application code in every document.
       // Service-worker requests for the shell stay entirely on loopback.
       await ctx.addInitScript(answers => {
+        navigator.serviceWorker?.addEventListener('message',event=>{
+          if (event.data?.type === 'cache-error') console.error(event.data.message);
+        });
         window.mock = { weather: 'dry', position: null, calls: [] };
         const native = window.fetch.bind(window);
         window.fetch = async (input, init) => {
@@ -55,6 +58,17 @@ try {
       const regression = await ctx.newPage();
       await regression.setViewportSize({width: 320, height: 568});
       await regression.goto(base);
+      // Keep the first client alive until the worker claims it. WebKit can
+      // leave the install event suspended if this temporary tab closes early.
+      try {
+        await regression.waitForFunction(() => !!navigator.serviceWorker.controller, null, {polling:100,timeout:25000});
+      } catch (error) {
+        console.log(engine.name(),await regression.evaluate(async () => ({
+          visibility:document.visibilityState, caches:await caches.keys(),
+          workers:(await navigator.serviceWorker.getRegistrations()).map(r=>[r.scope,r.active?.state,r.installing?.state])
+        })),errors);
+        throw error;
+      }
       const checks = await regression.evaluate(repairs);
       assert.ok(Object.values(checks).every(Boolean), JSON.stringify(checks));
       await regression.close();

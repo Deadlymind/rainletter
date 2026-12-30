@@ -278,6 +278,16 @@ header { gap: 6px; justify-content:flex-end; }
 .brand { margin-inline-end:auto; }
 .language, [data-switch], [data-theme-toggle] { position:relative; display:inline-flex; gap:7px; min-width:44px; min-height:44px; align-items:center; justify-content:center; }
 .language select { position:absolute; inset:0; opacity:0; cursor:pointer; }
+#about svg { display:none; }
+#about { justify-content:center; }
+[data-switch] { font-size:.875rem; font-weight:600; }
+[data-switch]:hover { color:var(--red); }
+@media(max-width:740px) {
+  [data-switch] span,#about span { display:none; }
+  #about svg { display:block; }
+  header { gap:0; }
+  header .brand { font-size:min(1.625rem,7.6vw); }
+}
 .language:focus-within { outline:3px solid #007785; }
 summary, .files { font-size:.875rem; font-weight:550; }
 summary { cursor:pointer; line-height:1.4; padding:12px 0; margin-top:4px; min-height:44px; }

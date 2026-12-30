@@ -8,6 +8,8 @@ With a current Node.js version, run `node tools/serve.mjs` and open [the local a
 
 For a phone, the static files need an HTTPS origin. The service worker caches the app on first visit. Opened letters, distance checks and moon calculations work offline once the app is cached. Getting a fresh weather report needs a connection.
 
+The classic and [new design](https://rainletter.deadlymind.com/?look=new) share drafts, links and opened letters. The switch at the top sets a Loadout design cookie for one year. Switching back removes it. A shared link from the new design uses it for the visit. Both designs can be opened offline after the service worker finishes saving them. The new layout uses local [Newsreader](fonts/newsreader.OFL.txt) and [Manrope](fonts/manrope.OFL.txt) typefaces.
+
 ## When it opens
 
 - Rain includes drizzle, rain showers and thunderstorms. First snow means the first time the reader checks while the current weather reports snow. There are no background checks.
@@ -51,6 +53,6 @@ The extended proof adds 26 stress cases. It includes 14 samples of 1,500 distinc
 
 `node test/conditions.mjs` checks the weather-code groups, rounded grid, 100-metre boundary, date line and a full moon date. `node test/boundaries.mjs` covers exact distances and stale weather. `node test/extras.mjs` exercises 189 combinations of key and stationery, with and without a drawing, the QR capacity boundary, malformed drafts and 64 sunset cases. Browser tests include quota failure, saved draft files, keyboard drawing and simulated weather.
 
-[Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs the proof and browser tests for Chromium, Firefox and WebKit on every push to main. Browser tests use saved replies and simulated positions. A passing run packages the static site and checksum in the `live` release. It does not deploy a site.
+[Check next](https://github.com/Deadlymind/rainletter/actions/workflows/check.yml) runs proofs and Chromium, Firefox and WebKit checks, including Caddy routing, without publishing. Browser tests use saved replies and simulated positions. [Publish](https://github.com/Deadlymind/rainletter/actions/workflows/publish.yml) runs on main and packages the checked static site and checksum in the `live` release, which the production server follows.
 
 **Not tested** on physical phones or paper, on a real rainy or snowy day, with live weather replies, at a real GPS boundary or through third-party messaging services. The local moon model has no long-term ephemeris accuracy guarantee.

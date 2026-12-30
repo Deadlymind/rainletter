@@ -1,5 +1,9 @@
 export const words = {
   title: 'RainLetter',
+  newDesign: 'New design',
+  classicDesign: 'Classic design',
+  dayMode: 'Light mode',
+  nightMode: 'Dark mode',
   languageName: 'English',
   latRange: '−90 … 90',
   lonRange: '−180 … 180',
@@ -139,6 +143,7 @@ export const words = {
     'Rain includes drizzle and thunderstorms. Snow means the first snowy check. Weather estimates can miss a passing shower. The full moon uses the reader’s local calendar date. A place uses the distance from the reader’s device.',
   ],
   details: [
+    'If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.',
     'Your words, drawing and any chosen spot travel after # in the link. The browser keeps that part off the web server. Only share the link with people and apps you trust. It may stay in browser history.',
     'Only rain, snow, warm day and clear night checks contact Open-Meteo. It receives your approximate coordinates and IP address. The app saves the last weather reply on your device for five minutes. Sunset, distance and moon checks run on your device.',
     'This tab keeps your draft and one undo. Draft files include any coordinates you enter. Your browser remembers opened letters using a short identifier. Clearing site data removes these records. Letters can use up to 1,500 Unicode characters. One emoji may count as several.',

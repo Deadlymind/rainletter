@@ -3,7 +3,7 @@ import { keys, makeLink, readLink, limit } from './letter.js';
 import { weatherKey, weatherOpens } from './weather.js';
 import { day, nextMoon, metres, checkSky, atSunset } from './sky.js';
 import { symbol, landscape } from './art.js';
-import { mountFrame, shareURL } from './frame.mjs';
+import { mountFrame, shareURL, modern } from './frame.mjs';
 import { stationery, draw, draftFiles, decorate } from './stationery.js';
 import { renderCard } from './card.js';
 
@@ -22,6 +22,7 @@ $('.skip').onclick = () => $('main').focus();
 for (const el of document.querySelectorAll('canvas')) el.setAttribute('aria-label', t.drawing);
 
 localise();
+$('#about').ariaLabel = $('#about').title = t.about;
 document.querySelectorAll('.dismiss').forEach(el => el.setAttribute('aria-label', t.close));
 function info(about) {
   $('#infoTitle').textContent = about ? t.about : t.learn;
@@ -42,7 +43,10 @@ function sceneFor(key) {
   if (scene === key) return;
   scene = key;
   $('#caption').textContent = t.sealed[key];
-  $('#landscape').innerHTML = landscape(key);
+  if (modern) {
+    $('#scene').dataset.key = key;
+    $('#postmark').innerHTML = symbol(key);
+  } else $('#landscape').innerHTML = landscape(key);
 }
 
 function showLink(letter) {
@@ -164,7 +168,7 @@ function writer() {
   $('#reset').onclick = () => {
     const replace = !example && field.value || extras.read().drawing;
     if (replace && !confirm(t.resetAsk)) return;
-    if (replace) previous = snapshot();
+    if (replace || field.value && Object.keys(extras.read()).length) previous = snapshot();
     if (field.value) extras.set({});
     example = !field.value;
     field.value = example ? t.exampleBody : '';

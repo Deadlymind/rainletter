@@ -1,14 +1,18 @@
 const prefix = 'rainletter-';
-const cacheName = prefix + 'v5';
+const cacheName = prefix + 'v6';
 const files = [
   "/app.webmanifest",
   "/envelope.svg",
+  "/fonts/manrope.woff2",
+  "/fonts/newsreader-italic.woff2",
+  "/fonts/newsreader.woff2",
   "/heart.svg",
   "/icon-180.png",
   "/icon-192.png",
   "/icon-512.png",
   "/icon.svg",
   "/leaf.svg",
+  "/new.css",
   "/share.jpg",
   "/src/app.js",
   "/src/art.js",
@@ -18,6 +22,8 @@ const files = [
   "/src/frame.mjs",
   "/src/letter.js",
   "/src/missing.js",
+  "/src/new/mark.svg",
+  "/src/new/stamp.svg",
   "/src/sky.js",
   "/src/stationery.js",
   "/src/weather.js",
@@ -34,7 +40,13 @@ const plain=request=>new Request(own(request),{credentials:'omit',cache:'reload'
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName);
-    await cache.addAll([...new Set([...paths,...files])].map(plain));
+    try {
+      await cache.addAll([...new Set([...paths,...files])].map(plain));
+    } catch (error) {
+      const clients = await self.clients.matchAll({includeUncontrolled:true});
+      for (const client of clients) client.postMessage({type:'cache-error',message:String(error)});
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });

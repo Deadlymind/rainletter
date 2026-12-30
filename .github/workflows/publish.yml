@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -27,7 +27,7 @@ jobs:
       - name: Check every script
         # Read as modules: "node --check file.js" lets broken module files pass.
         run: |
-          find src test tools sw.js -name '*.js' -o -name '*.mjs' | while read -r file; do
+          find src test tools vendor sw.js -name '*.js' -o -name '*.mjs' | while read -r file; do
             node --input-type=module --check < "$file" || { echo "Broken: $file"; exit 1; }
           done
 
@@ -38,17 +38,31 @@ jobs:
           node test/boundaries.mjs
           node test/extras.mjs
           node test/words.mjs
+          node test/shell.mjs
 
       - name: Test the app in Chromium, Firefox and WebKit
         run: |
-          npm install --no-save --ignore-scripts playwright
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.66.1
           npx playwright install --with-deps chromium firefox webkit
           node test/browser.mjs
+      - name: Prepare static files for both designs
+        run: |
+          mkdir site
+          cp -r index.html 404.html style.css new.css *.svg sw.js src vendor fonts _new app.webmanifest icon-*.png share.jpg site/
+      - name: Exercise both designs with Caddy
+        run: |
+          echo "127.0.0.1 rainletter.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
+          docker run -d --name web -p 127.0.0.1:443:8443 -e HOST=rainletter.deadlymind.com -e OTHER=another-app.deadlymind.com \
+            -v "$PWD/site:/srv/sites/app/current:ro" -v "$PWD/test/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine
+          for attempt in {1..30}; do
+            if curl --noproxy '*' -ksf --max-time 3 https://rainletter.deadlymind.com/ >/dev/null; then break; fi
+            if [ "$attempt" -eq 30 ]; then docker logs web; exit 1; fi
+            sleep 1
+          done
+          node test/design.mjs
 
       - name: Pack the site
         run: |
-          mkdir site
-          cp -r index.html 404.html style.css *.svg sw.js src vendor app.webmanifest icon-*.png share.jpg site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 
