@@ -80,6 +80,7 @@ html:is(:lang(ar),:lang(ur),:lang(bn),:lang(hi),:lang(ja),:lang(ko),:lang(zh)) .
 html:not(:lang(en)) #card :is(h2,small,p) { font-family:inherit; line-height:1.35; }
 html:not(:lang(en)) #card h2 { font-size:18pt; font-weight:600; font-style:normal; }
 @media(max-width:650px) {
+  body { container-type:inline-size; }
   html:not(:lang(en))[data-look] #scene { grid-template-columns:minmax(min-content,1.08fr) minmax(0,.92fr); }
   html:not(:lang(en))[data-look] #scene #caption { font-size:clamp(1.35rem,6.5vw,2.6rem); line-height:1.13; width:100%; }
   html:is(:lang(ar),:lang(ur),:lang(hi),:lang(bn))[data-look] #scene #caption { line-height:1.42; }
@@ -88,6 +89,21 @@ html:not(:lang(en)) #card h2 { font-size:18pt; font-weight:600; font-style:norma
   html:not(:lang(en)) .choices label span { font-size:.81rem; }
   html:is(:lang(ar),:lang(ur),:lang(hi),:lang(bn)) .choices label span { font-size:.95rem; }
   html:not(:lang(en)) .files { gap:0 12px; }
+}
+/* When the phone fits fewer than 17 em of text, give long headings a
+   whole line and let the dialog use the space lost to its default em inset. */
+@container (width < 17rem) {
+  html:not(:lang(en)) #scene #caption { font-size:min(1.36rem,11cqi); }
+  html:not(:lang(en))[data-look] #scene #caption { font-size:min(1.35rem,12cqi); }
+  html:not([data-look]) #scene #envelope { margin-top:1rem; }
+  dialog {
+    width:calc(100% - 12px);
+    max-width:470px;
+    padding:80px 12px 16px;
+    overflow-wrap:anywhere;
+  }
+  dialog h2 { margin-inline:0; font-size:min(1.5rem,14cqi); }
+  dialog .dismiss { font-size:min(1.7rem,40px); line-height:1; }
 }
 @media(min-width:790px) {
   html:not(:lang(en)):not([data-look]) #scene { min-height:550px; height:auto; align-self:stretch; }

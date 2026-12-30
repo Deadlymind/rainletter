@@ -8,6 +8,7 @@ import {measure} from './metrics.mjs';
 const home='https://rainletter.deadlymind.com/';
 const sizes=[[320,568],[390,844],[1440,900]];
 const extended=['ar','ja','ru','de','hi'];
+const enlarged=['de','ru','ar'];
 const direction=lang=>['ar','ur'].includes(lang)?'rtl':'ltr';
 const canonical=(modern,lang)=>{
   const url=new URL(home);
@@ -159,6 +160,18 @@ async function check(modern,lang) {
       assert.equal(await page.inputValue('#message'),w.exampleBody);
       assert.equal(await page.textContent('#caption'),w.sealed.rain);
       await capture('start');
+      if(width===320 && enlarged.includes(lang)) {
+        await page.check('input[value=sunset]');
+        await page.evaluate(()=>{document.documentElement.style.fontSize='200%';scrollTo(0,0);});
+        assert.equal(await page.textContent('#caption'),w.sealed.sunset);
+        await capture('large-sunset');
+        await page.click('#make');
+        await capture('large-send');
+        await page.click('#send .dismiss');
+        assert(!await page.isVisible('#send'));
+        await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+        await page.check('input[value=rain]');
+      }
       for (const id of ['about','privacy']) {
         await page.click('#'+id);
         assert.equal(await page.textContent('#infoTitle'),id==='about'?w.about:w.learn);
@@ -301,6 +314,6 @@ try {
   for (const modern of [false,true]) for (const lang of languages) await check(modern,lang);
   console.log(pictures,'temporary screenshots,',files,'saved draft round trips,',issues.length,'views with layout issues');
   assert.equal(files,10);
-  assert.equal(pictures,2*languages.length*sizes.length*9+files);
+  assert.equal(pictures,2*languages.length*sizes.length*9+files+2*enlarged.length*2);
   assert.equal(issues.length,0,JSON.stringify(issues.slice(0,8)));
 } finally {await browser.close();}
