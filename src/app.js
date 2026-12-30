@@ -1,4 +1,4 @@
-import { words as t, cities } from './english.js';
+import { words as t, cities, locale, format, plural, position, localise } from './words.js';
 import { keys, makeLink, readLink, limit } from './letter.js';
 import { weatherKey, weatherOpens } from './weather.js';
 import { day, nextMoon, metres, checkSky, atSunset } from './sky.js';
@@ -8,8 +8,8 @@ import { stationery, draw, draftFiles, decorate } from './stationery.js';
 import { renderCard } from './card.js';
 
 const $ = selector => document.querySelector(selector);
-const date = ms => new Date(ms).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
-const whole = n => n.toLocaleString('en');
+const date = ms => new Date(ms).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+const moonDate = ms => format(t.waiting.moon, {date:new Date(ms).toLocaleDateString(locale, { dateStyle:'long' })});
 const nearby = () => new Promise((resolve, reject) => {
   if (!navigator.geolocation) return reject();
   navigator.geolocation.getCurrentPosition(
@@ -21,7 +21,7 @@ let pending = false;
 $('.skip').onclick = () => $('main').focus();
 for (const el of document.querySelectorAll('canvas')) el.setAttribute('aria-label', t.drawing);
 
-document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t[el.dataset.t]; });
+localise();
 document.querySelectorAll('.dismiss').forEach(el => el.setAttribute('aria-label', t.close));
 function info(about) {
   $('#infoTitle').textContent = about ? t.about : t.learn;
@@ -50,11 +50,11 @@ function showLink(letter) {
   const printable = link.length <= 2953;
   $('#print').hidden = !printable;
   $('#printHint').textContent = printable ? t.printHint : t.printLong;
-  const prepare = () => renderCard(link,t.sealed[letter.key],t.deadline(date(letter.until)));
+  const prepare = () => renderCard(link,t.sealed[letter.key],format(t.deadline,{date:date(letter.until)}));
   $('#print').onclick = () => { if (prepare()) window.print(); };
   window.onbeforeprint = () => { if ($('#send').open && $('#card').hidden) prepare(); };
   $('#send').onclose = () => { $('#card').hidden = true; };
-  $('#summary').textContent = t.sealed[letter.key] + '. ' + t.deadline(date(letter.until));
+  $('#summary').textContent = format(t.summary,{key:t.sealed[letter.key],date:date(letter.until)});
   $('#local').hidden = !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   $('#longLink').hidden = link.length <= 3500;
   $('#test').href = $('#url').value = link;
@@ -98,8 +98,8 @@ function writer() {
   function fill(draft) {
     extras.set(draft);
     previous = draft?.previous;
-    field.value = draft?.text ?? t.exampleBody;
-    example = draft?.example ?? true;
+    example = draft?.example ?? !draft?.text;
+    field.value = example ? t.exampleBody : draft?.text ?? '';
     days.value = draft?.days ?? 30;
     form.elements.key.value = keys.includes(draft?.key) ? draft.key : 'rain';
     lat.value = draft?.lat ?? '';
@@ -131,11 +131,11 @@ function writer() {
     let length = 0;
     for (const _ of text) length++;
     const over = length > limit;
-    $('#chars').textContent = whole(length) + ' / ' + whole(limit);
+    $('#chars').textContent = format(t.counter,{count:length,limit});
     $('#chars').classList.toggle('error', over);
-    $('#error').textContent = over ? t.tooLong(length - limit) : '';
+    $('#error').textContent = over ? plural(t.tooLong,length - limit) : '';
     $('#reset').textContent = example ? t.clear : text ? t.reset : t.restore;
-    $('#unit').textContent = days.valueAsNumber === 1 ? t.day : t.days;
+    $('#unit').textContent = plural(t.days, days.valueAsNumber);
     $('#coordinates').hidden = key !== 'place';
     $('#keyHint').textContent = t[key + 'Hint'] ?? '';
     $('#save').textContent = example ? t.example : t.saved;
@@ -198,7 +198,7 @@ function writer() {
       if (accuracy > 100) { $('#status').textContent = t.inaccurate; return; }
       lat.value = point[0].toFixed(6);
       lon.value = point[1].toFixed(6);
-      $('#status').textContent = t.found(Math.ceil(accuracy));
+      $('#status').textContent = format(t.found,{value:Math.ceil(accuracy)});
       update();
     } catch { if (request === finding) $('#status').textContent = t.failedHere; }
     finally { if (request === finding) $('#here').disabled = false; }
@@ -288,10 +288,10 @@ function reader() {
 
   title.textContent = t.readerTitle;
   look.textContent = key === 'place' ? t.distance : t.read;
-  $('#waiting').textContent = key === 'place' ? t.waiting.place(place.map(n => n.toFixed(6)).join(', '))
-    : key === 'moon' ? t.waiting.moon(new Date(nextMoon(Date.now())).toLocaleDateString('en', { dateStyle: 'long' }))
+  $('#waiting').textContent = key === 'place' ? format(t.waiting.place,{point:position(place)})
+    : key === 'moon' ? moonDate(nextMoon(Date.now()))
     : t.waiting[key];
-  $('#deadline').textContent = t.deadline(date(until));
+  $('#deadline').textContent = format(t.deadline,{date:date(until)});
   $('#location').hidden = $('#weatherHint').hidden = !chooseCity(key);
   if (key === 'sunset') $('#weatherHint').textContent = t.localSky;
   city.add(new Option(t.current, ''));
@@ -305,7 +305,7 @@ function reader() {
     if (key === 'moon') {
       const now = Date.now(), full = nextMoon(now);
       if (full <= now) return reveal(true);
-      answer.textContent = t.waiting.moon(new Date(full).toLocaleDateString('en', { dateStyle: 'long' }));
+      answer.textContent = moonDate(full);
       return;
     }
     look.disabled = city.disabled = true;
@@ -323,7 +323,7 @@ function reader() {
           if (fix.accuracy > 100) { answer.textContent = t.inaccurate; return; }
           const distance = metres(point, place);
           if (distance <= 100) return reveal(true);
-          answer.textContent = t.away(whole(Math.ceil(distance)));
+          answer.textContent = format(t.away,{metres:Math.ceil(distance)});
           return;
         }
       } else point = cities[Number(city.value)].slice(1);
@@ -341,8 +341,8 @@ function reader() {
         answer.textContent = key === 'clear' ? t.nightWait : t.warmWait;
         return;
       }
-      const time = new Date(report.at).toLocaleTimeString('en', { timeStyle: 'short' });
-      answer.textContent = t.last(t.report[weatherKey(report.answer)], time);
+      const time = new Date(report.at).toLocaleTimeString(locale, { timeStyle: 'short' });
+      answer.textContent = format(t.report[weatherKey(report.answer)], {time});
     } catch (error) { answer.textContent = error.message === 'Weather time' ? t.stale : t.skyFailed; }
     finally { clearTimeout(timeout); look.disabled = city.disabled = false; }
   };
@@ -355,4 +355,4 @@ addEventListener('hashchange', () => {
   scrollTo(0, 0);
   location.reload();
 });
-mountFrame(t, {pending: () => pending});
+mountFrame(t, {languages: {en:t.languageName}, pending: () => pending});

@@ -1,3 +1,5 @@
-import { words } from './english.js';
-document.querySelector('h1').textContent = words.missing;
-document.querySelector('a').textContent = words.write;
+import { localise } from './words.js';
+import { mountFrame } from './frame.mjs';
+import { words } from './words.js';
+localise();
+mountFrame(words);

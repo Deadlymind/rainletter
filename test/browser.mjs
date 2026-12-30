@@ -99,6 +99,14 @@ try {
       assert.equal(await recipient.textContent('#opened .prose'),literal);
       await recipient.close();
       await custom.close();
+      const marked = await ctx.newPage();
+      await marked.goto(base);
+      await marked.goto(base+'?pseudo=1');
+      await marked.click('#see');
+      assert.match(await marked.textContent('#preview .prose'),/^⟦[\s\S]+⟧$/);
+      await marked.click('#about');
+      assert.match(await marked.textContent('#infoTitle'),/^⟦.+⟧$/);
+      await marked.close();
       const editor = await ctx.newPage();
       await editor.goto(base);
       for (const width of [1440, 360, 390]) {

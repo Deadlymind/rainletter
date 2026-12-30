@@ -7,20 +7,20 @@
   <meta name="theme-color" content="#f8f5eb">
   <title data-t="title">RainLetter</title>
   <link rel="canonical" href="https://rainletter.deadlymind.com/">
-  <meta name="description" content="Send a letter that waits for rain.">
-  <meta property="og:title" content="RainLetter">
-  <meta property="og:description" content="Send a letter that waits for rain.">
+  <meta name="description" data-content="description" content="Send a letter that waits for rain.">
+  <meta property="og:title" data-content="title" content="RainLetter">
+  <meta property="og:description" data-content="description" content="Send a letter that waits for rain.">
   <meta property="og:url" content="https://rainletter.deadlymind.com/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://rainletter.deadlymind.com/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A sealed envelope over a rainy bay">
+  <meta property="og:image:alt" data-content="shareAlt" content="A sealed envelope over a rainy bay">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="RainLetter">
-  <meta name="twitter:description" content="Send a letter that waits for rain.">
+  <meta name="twitter:title" data-content="title" content="RainLetter">
+  <meta name="twitter:description" data-content="description" content="Send a letter that waits for rain.">
   <meta name="twitter:image" content="https://rainletter.deadlymind.com/share.jpg">
-  <meta name="twitter:image:alt" content="A sealed envelope over a rainy bay">
+  <meta name="twitter:image:alt" data-content="shareAlt" content="A sealed envelope over a rainy bay">
   <link rel="apple-touch-icon" href="/icon-180.png">
   <link rel="manifest" href="/app.webmanifest">
   <link rel="stylesheet" href="./style.css">
@@ -30,7 +30,7 @@
 <body>
   <button type="button" class="skip" data-t="skip"></button>
   <header>
-    <a href="./" class="brand"><img src="./icon.svg" width="40" height="40" alt="">RainLetter</a>
+    <a href="./" class="brand"><img src="./icon.svg" width="40" height="40" alt=""><span data-t="title">RainLetter</span></a>
     <button id="about" class="link" data-t="about">How it works</button>
     <label class="language">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
@@ -42,7 +42,7 @@
     <section id="scene">
       <div id="landscape" aria-hidden="true"></div>
       <div id="view">
-        <h1 id="caption">Open when it rains</h1>
+        <h1 id="caption" data-t="sealed.rain">Open when it rains</h1>
         <img id="envelope" src="envelope.svg" alt="">
       </div>
       <article id="preview" hidden>
@@ -50,7 +50,7 @@
         <div class="scroll" tabindex="0"><div class="prose" dir="auto"></div>
         <canvas id="inkPreview" width="510" height="256" hidden></canvas></div>
       </article>
-      <button class="see" id="see">Preview opening</button>
+      <button class="see" id="see" data-t="preview">Preview opening</button>
     </section>
     <form id="writer" novalidate>
       <div class="between">
@@ -84,13 +84,13 @@
       <p id="keyHint" class="minor"></p>
       <div id="coordinates" hidden>
         <div class="fields">
-          <label><span data-t="latitude"></span><input id="lat" type="number" step="any" min="-90" max="90" placeholder="−90 … 90"></label>
-          <label><span data-t="longitude"></span><input id="lon" type="number" step="any" min="-180" max="180" placeholder="−180 … 180"></label>
+          <label><span data-t="latitude"></span><input id="lat" type="number" step="any" min="-90" max="90" data-placeholder="latRange"></label>
+          <label><span data-t="longitude"></span><input id="lon" type="number" step="any" min="-180" max="180" data-placeholder="lonRange"></label>
         </div>
         <button type="button" class="link" id="here" data-t="here"></button>
         <span id="status" class="minor" role="status"></span>
       </div>
-      <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit" data-t="days"></span></label>
+      <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit"></span></label>
       <p class="minor clock" data-t="clock"></p>
       <span class="error" id="error" role="alert"></span>
       <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span aria-hidden="true">→</span></button>

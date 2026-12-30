@@ -37,6 +37,7 @@ jobs:
           node test/conditions.mjs
           node test/boundaries.mjs
           node test/extras.mjs
+          node test/words.mjs
 
       - name: Test the app in Chromium, Firefox and WebKit
         run: |
