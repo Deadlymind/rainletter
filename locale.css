@@ -93,6 +93,8 @@ html:not(:lang(en)) #card h2 { font-size:18pt; font-weight:600; font-style:norma
 /* When the phone fits fewer than 17 em of text, give long headings a
    whole line and let the dialog use the space lost to its default em inset. */
 @container (width < 17rem) {
+  /* Keep the Russian privacy label on one line even in wider Cyrillic fonts. */
+  html:lang(ru) #privacy { font-size:min(1em,7.5cqi); }
   html:not(:lang(en)) #scene #caption { font-size:min(1.36rem,11cqi); }
   html:not(:lang(en))[data-look] #scene #caption { font-size:min(1.35rem,12cqi); }
   html:not([data-look]) #scene #envelope { margin-top:1rem; }
