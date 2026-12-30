@@ -15,8 +15,9 @@ for(const page of ['index.html','404.html','_new/index.html','_new/404.html']) {
   }
 }
 const manifest = JSON.parse(read('app.webmanifest'));
-assert.equal(manifest.description,words.description);
+assert(!Object.hasOwn(manifest,'description'),'The shared install manifest must be language neutral.');
 assert.equal(manifest.name,words.title);
+assert.equal(manifest.short_name,words.title);
 assert.equal(cities.length,words.cities.length);
 assert.equal(plural(words.tooLong,1),'Remove 1 more character.');
 assert.equal(plural(words.tooLong,1001),'Remove 1,001 more characters.');

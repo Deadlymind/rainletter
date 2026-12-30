@@ -20,8 +20,10 @@ for (const angle of [0,12,48,76,89.1,90,-90]) {
   assert.ok(Math.abs(rounded[1]) <= 180 && Math.abs(rounded[0]) <= 90);
   assert.ok(metres(point, rounded) < 4000);
 }
-for (const d of [99.9, 100.1]) {
-  assert.equal(metres([0,0], [d / 6371000 * 180 / Math.PI, 0]) <= 100, d < 100);
+for (const d of [99.9, 100, 100.1]) {
+  const distance = metres([0,0], [d / 6371000 * 180 / Math.PI, 0]);
+  assert.equal(distance,d);
+  assert.equal(distance <= 100, d <= 100);
 }
 assert.ok(metres([0,179.9999],[0,-179.9999]) < 23);
 process.env.TZ = 'UTC';

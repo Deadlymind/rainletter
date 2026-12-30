@@ -1,7 +1,6 @@
 {
   "name": "RainLetter",
   "short_name": "RainLetter",
-  "description": "Send a letter that waits for rain.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

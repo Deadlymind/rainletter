@@ -43,7 +43,7 @@ try {
           getCurrentPosition(ok, no) {
             const fix = window.mock.position;
             if (!fix) return no({ code: 1 });
-            ok({ coords: { latitude: fix[0], longitude: fix[1], accuracy: 4 } });
+            ok({ coords: { latitude: fix[0], longitude: fix[1], accuracy: fix[2] ?? 4 } });
           },
         } });
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
@@ -226,10 +226,15 @@ try {
       assert.equal(await snow.locator('#opened em').count(), 0);
 
       const visit = await reader(makeLink(base, { key: 'place', text, until, place: [0,0] }));
-      await visit.evaluate(() => { mock.position = [.001,0]; });
+      const latitude = metres => metres / 6371000 * 180 / Math.PI;
+      await visit.evaluate(lat => { mock.position = [lat,0,4]; },latitude(100.1));
       await visit.click('#look');
       assert.equal(await visit.isVisible('#opened'), false);
-      await visit.evaluate(() => { mock.position = [.0008,0]; });
+      assert.equal(await visit.textContent('#answer'), t.away.replace('{metres}','101'));
+      await visit.evaluate(lat => { mock.position = [lat,0,100.1]; },latitude(100));
+      await visit.click('#look');
+      assert.equal(await visit.textContent('#answer'), t.inaccurate);
+      await visit.evaluate(() => { mock.position[2] = 100; });
       await visit.click('#look');
       await visit.waitForSelector('#opened');
       assert.equal(await visit.evaluate(() => mock.calls.length), 0);

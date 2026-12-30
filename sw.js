@@ -1,5 +1,5 @@
 const prefix = 'rainletter-';
-const cacheName = prefix + 'v7';
+const cacheName = prefix + 'v8';
 const files = [
   "/app.webmanifest",
   "/envelope.svg",

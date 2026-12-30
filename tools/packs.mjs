@@ -5,12 +5,19 @@ export {English};
 export const languages='en fr ar tr es de it pt nl pl ru uk hi bn id vi ja ko zh ur'.split(' ');
 const slots=t=>(t.match(/\{\w+\}/g) || []).sort();
 // Shared labels and words identical in those languages are intentional.
-const shared=new Set(['title','languageName','latRange','lonRange','counter','github','loadout','cities']);
+const shared=new Set(['title','languageName','latRange','lonRange','counter','github','loadout']);
 const sameWords=new Set('fr.paperNames.2 fr.latitude pt.latitude fr.longitude pt.longitude it.learn nl.learn'.split(' '));
+const inclusiveDistance={
+ fr:/100\s+m(?:ètres)? ou moins/u,
+ es:/100\s+m(?:etros)? o menos/u,
+ it:/100\s+m(?:etri)? o meno/u,
+ pt:/100\s+m(?:etros)? ou menos/u
+};
 function compare(source,result,path){
  if(typeof source==='string'){
   assert.equal(typeof result,'string',path);
-  if(source===result)assert(shared.has(path.split('.')[1]) || sameWords.has(path),'English unchanged at '+path);
+  const key=path.slice(path.indexOf('.')+1);
+  if(source===result)assert(shared.has(key) || /^cities\.\d+$/.test(key) || sameWords.has(path),'English unchanged at '+path);
   assert(result.length||!source.length,path);
   assert(!/[⟦⟧\uFFFD]/.test(result),path);
   assert.deepEqual(slots(source),slots(result),path);
@@ -26,6 +33,11 @@ export async function loadPack(lang){
  const pack=JSON.parse(await readFile(new URL('../locales/'+lang+'.json',import.meta.url)));
  assert.equal(pack.lang,lang);
  compare(English,pack.words,lang);
+ const {waiting,placeHint,away}=pack.words;
+ if(inclusiveDistance[lang])for(const [key,line] of Object.entries({'waiting.place':waiting.place,placeHint,away})){
+   assert.match(line,inclusiveDistance[lang],lang+'.'+key+' must include exactly 100 m');
+ }
+ if(lang==='tr')assert.match(waiting.place,/en fazla 100 metre/);
  const categories=new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
  for(const [path,variants] of Object.entries(pack.forms)){
    const source=path.split('.').reduce((value,k)=>value[k],English);
