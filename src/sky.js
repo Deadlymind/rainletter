@@ -69,12 +69,18 @@ export function roundedPlace([lat, lon]) {
   return [Math.max(-90, Math.min(90, latitude)).toFixed(4), longitude.toFixed(4)];
 }
 
-const cacheKey = 'rainletter.weather';
 const fresh = 5 * 60 * 1000;
+// Keep one report in this page only. A failed refresh must never leave
+// approximate coordinates on disk or make an expired answer reusable.
+let last, expiry;
+function forgetWeather() {
+  clearTimeout(expiry);
+  last = undefined;
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', forgetWeather);
 export function verifyReport(answer, now = Date.now()) {
   weatherKey(answer);
-  // We request the default UTC zone. Recheck cached reports too, including
-  // those written by older versions. A current estimate covers 15 minutes.
+  // We request the default UTC zone. Recheck cached reports too.
   const stamp = answer.current.time;
   if (typeof stamp !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(stamp)) throw new RangeError('Weather time');
   const time = Date.parse(stamp + 'Z');
@@ -89,11 +95,10 @@ export async function checkSky(point, signal, key = 'rain') {
   }
   const [latitude, longitude] = roundedPlace(point);
   const cell = latitude + ',' + longitude;
-  let last;
-  try { last = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
   const age = Date.now() - last?.at;
-  if (last?.cell === cell && age >= 0 && age < fresh) {
-    try { validate(last.answer); return last; } catch {}
+  if (last && (age < 0 || age >= fresh)) forgetWeather();
+  if (last?.cell === cell) {
+    try { validate(last.answer); return last; } catch { forgetWeather(); }
   }
   if (!navigator.onLine) throw new Error('Offline');
   const url = new URL('https://api.open-meteo.com/v1/forecast');
@@ -102,7 +107,8 @@ export async function checkSky(point, signal, key = 'rain') {
   if (!response.ok) throw new Error('Weather unavailable');
   const answer = await response.json();
   validate(answer);
-  const record = { cell, at: Date.now(), answer };
-  try { localStorage.setItem(cacheKey, JSON.stringify(record)); } catch {}
-  return record;
+  forgetWeather();
+  last = { cell, at: Date.now(), answer };
+  expiry = setTimeout(forgetWeather, fresh);
+  return last;
 }

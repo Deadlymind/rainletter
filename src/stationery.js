@@ -116,10 +116,12 @@ export function stationery(t, update, remember) {
 
 export function readDraft(source) {
   const value = JSON.parse(source);
+  // Drafts may contain unfinished edits (for example "-." or "2,"). Keep
+  // the exact single-line field text. Only a finished link needs numbers.
   const valid = value?.rainletter === 1 && typeof value.text === 'string' && !/[\ud800-\udfff]/u.test(value.text)
     && keys.includes(value.key) && typeof value.example === 'boolean'
     && ['days','lat','lon'].every(field => typeof value[field] === 'string'
-      && (value[field] === '' || /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value[field]) && Number.isFinite(+value[field])))
+      && !/[\r\n\ud800-\udfff]/u.test(value[field]))
     && features.every(name => value[name] === undefined || [0,1,2].includes(value[name]))
     && (value.drawing === undefined || validInk(value.drawing));
   if (!valid) throw new RangeError('Draft');

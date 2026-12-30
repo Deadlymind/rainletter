@@ -90,13 +90,13 @@
       <p id="keyHint" class="minor"></p>
       <div id="coordinates" hidden>
         <div class="fields">
-          <label><span data-t="latitude"></span><input id="lat" type="number" step="any" min="-90" max="90" data-placeholder="latRange"></label>
-          <label><span data-t="longitude"></span><input id="lon" type="number" step="any" min="-180" max="180" data-placeholder="lonRange"></label>
+          <label><span data-t="latitude"></span><input id="lat" type="text" inputmode="decimal" dir="ltr" spellcheck="false" autocomplete="off" data-placeholder="latRange"></label>
+          <label><span data-t="longitude"></span><input id="lon" type="text" inputmode="decimal" dir="ltr" spellcheck="false" autocomplete="off" data-placeholder="lonRange"></label>
         </div>
         <button type="button" class="link" id="here" data-t="here"></button>
         <span id="status" class="minor" role="status"></span>
       </div>
-      <label class="days"><span data-t="fallback"></span><input id="days" type="number" inputmode="numeric" min="1" max="3650" value="30" required><span id="unit"></span></label>
+      <label class="days"><span data-t="fallback"></span><input id="days" type="text" inputmode="numeric" dir="ltr" spellcheck="false" autocomplete="off" value="30" required><span id="unit"></span></label>
       <p class="minor clock" data-t="clock"></p>
       <span class="error" id="error" role="alert"></span>
       <button type="submit" id="make" class="primary"><span data-t="make">Make a link</span><span class="go" aria-hidden="true">→</span></button>

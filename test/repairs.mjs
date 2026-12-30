@@ -38,3 +38,39 @@ export async function repairs() {
   document.documentElement.style.fontSize = '';
   return result;
 }
+
+// Seed the previous version's record before loading the page. The new
+// version may reuse a response briefly but must not persist the location.
+export async function weatherRetention() {
+  const { checkSky } = await import('/src/sky.js');
+  const key = 'rainletter.weather';
+  const original = window.fetch, clock = Date.now;
+  const result = {legacyRemoved:localStorage.getItem(key)===null};
+  const start = Date.UTC(2027,1,15,12);
+  let now = start, calls = 0;
+  Date.now = () => now;
+  window.fetch = async () => {
+    calls++;
+    const time = new Date(start).toISOString().slice(0,16);
+    return new Response(JSON.stringify({current:{time,weather_code:61}}));
+  };
+  try {
+    const check = () => checkSky([28,45]);
+    await check();
+    result.noDiskCopy = localStorage.getItem(key)===null;
+    now += 299999;
+    await check();
+    result.reused = calls===1;
+    now++;
+    await check();
+    result.expired = calls===2;
+    now += 864000000;
+    try { await check(); result.stale = false; }
+    catch (error) { result.stale = error.message==='Weather time'; }
+    result.noRetainedLocation = localStorage.getItem(key)===null;
+    return result;
+  } finally {
+    window.fetch = original;
+    Date.now = clock;
+  }
+}

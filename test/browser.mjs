@@ -7,7 +7,7 @@ import { roundedPlace } from '../src/sky.js';
 import { words as t } from '../src/english.js';
 import { chinese } from './letters.mjs';
 import { shuffled } from './han.mjs';
-import { repairs } from './repairs.mjs';
+import { repairs, weatherRetention } from './repairs.mjs';
 import { serve } from '../tools/serve.mjs';
 
 const ready = page => page.waitForFunction(() => document.querySelector('[data-language]')?.options.length === 20);
@@ -72,7 +72,60 @@ try {
       }
       const checks = await regression.evaluate(repairs);
       assert.ok(Object.values(checks).every(Boolean), JSON.stringify(checks));
+      await regression.evaluate(()=>localStorage.setItem('rainletter.weather','{"cell":"legacy"}'));
+      await regression.reload();
+      await ready(regression);
+      const retention = await regression.evaluate(weatherRetention);
+      assert.ok(Object.values(retention).every(Boolean),JSON.stringify(retention));
       await regression.close();
+      for (const look of ['classic','new']) for (const lang of ['en','de']) {
+        const place = await ctx.newPage();
+        const w = lang==='en' ? t : JSON.parse(readFileSync(new URL('../locales/de.json',import.meta.url))).words;
+        await place.goto(base+'?look='+look+'&lang='+lang);
+        await ready(place);
+        assert.equal(await place.getAttribute('html','lang'),lang);
+        await place.check('input[value=place]');
+        await place.fill('#message','Coordinates ☔');
+        await place.fill('#lat','.537');
+        await place.fill('#lon','-.125');
+        const saving = place.waitForEvent('download');
+        await place.click('#saveFile');
+        const path = await (await saving).path();
+        for (const id of ['lat','lon','message']) await place.fill('#'+id,'');
+        await place.setInputFiles('#file',path);
+        await place.waitForFunction(()=>document.querySelector('#fileStatus').textContent);
+        assert.equal(await place.textContent('#fileStatus'),w.loaded);
+        assert.equal(await place.inputValue('#lat'),'.537');
+        assert.equal(await place.inputValue('#lon'),'-.125');
+        assert.equal(await place.inputValue('#message'),'Coordinates ☔');
+        for (const paste of [false,true]) {
+          for (const [id,value] of [['lat','2,5'],['lon','-7,4'],['days','26,5']]) {
+            await place.fill('#'+id,'');
+            if (paste) await place.keyboard.insertText(value);
+            else await place.keyboard.type(value);
+          }
+          await place.click('#make');
+          assert.equal(await place.isVisible('#send'),false);
+          assert.equal(await place.textContent('#error'),w.explainDays);
+          await place.fill('#days','26');
+          const start = await place.evaluate(()=>Date.now());
+          await place.click('#make');
+          const letter = readLink(await place.inputValue('#url'));
+          assert.deepEqual(letter.place,[2.5,-7.4]);
+          const made = letter.until - 26*86400000;
+          assert(made>=start && made<=await place.evaluate(()=>Date.now()));
+          await place.keyboard.press('Escape');
+        }
+        for (const [id,invalid] of [['lon','180,1'], ['lat','-90,1'], ['lat','2,5.7']]) {
+          await place.fill('#'+id,invalid);
+          await place.click('#make');
+          assert.equal(await place.textContent('#error'),w.badPlace);
+          assert.equal(await place.isVisible('#send'),false);
+          await place.fill('#'+id,'0');
+        }
+        await place.close();
+      }
+      await ctx.clearCookies();
       const custom = await ctx.newPage();
       await custom.goto(base);
       await ready(custom);

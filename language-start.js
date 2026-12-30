@@ -1,5 +1,7 @@
 // Small blocking script before the first stylesheet. Do not change the design cookie.
 (() => {
+  // All entry points, including a missing page, clear pre-v10 weather data.
+  try { localStorage.removeItem('rainletter.weather'); } catch {}
   const page = document.documentElement;
   const known = new Set('en fr ar tr es de it pt nl pl ru uk hi bn id vi ja ko zh ur'.split(' '));
   const query = new URLSearchParams(location.search).get('lang');

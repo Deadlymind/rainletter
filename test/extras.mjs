@@ -46,6 +46,10 @@ assert.equal(qr('x'.repeat(2954)),null);
 assert.equal(qr('x'.repeat(2953)).getModuleCount(),177);
 const draft = {rainletter:1,text:'中文 <img>',example:false,days:'30',lat:'',lon:'',key:'rain'};
 assert.deepEqual(readDraft(JSON.stringify(draft)),draft);
-for(const change of [{text:5},{lat:{}},{seal:4},{drawing:[1]},{key:'bad'},{rainletter:2}]) {
+for (const [lat,lon] of [['.537','-1'],['-.537','.078'],['2,5','-7,4'],['-,537',',078']]) {
+  const place = {...draft,key:'place',lat,lon};
+  assert.deepEqual(readDraft(JSON.stringify(place)),place);
+}
+for(const change of [{text:5},{lat:{}},{lat:'4\n5'},{seal:4},{drawing:[1]},{key:'bad'},{rainletter:2}]) {
   assert.throws(()=>readDraft(JSON.stringify({...draft,...change})));
 }

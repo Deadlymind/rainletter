@@ -18,6 +18,8 @@ The example changes language. Your own words, drawing, link and deadline stay th
 
 The local preview reads one language table at a time. The release job also writes translated HTML for both designs and their missing-page messages so that link previews can read the text before JavaScript runs.
 
+Coordinates accept a dot or comma as the decimal separator, including values such as `.537` or `-,537`. Use whole days from 1 through 3,650 for the opening date. Drafts preserve unfinished fields so you can correct them before making a link.
+
 ## When it opens
 
 - Rain includes drizzle, rain showers and thunderstorms. First snow means the first time the reader checks while the current weather reports snow. There are no background checks.
@@ -39,7 +41,7 @@ The local preview reads one language table at a time. The release job also write
 
 The letter, opening time and any chosen spot are encoded after `#`. Browsers leave that fragment out of requests to the site. **Someone who knows how can read the letter early.** Anyone with the full URL can see the chosen coordinates. Sharing services, browser history and clipboard tools may retain a copy of the link.
 
-Only a weather check contacts Open-Meteo. It receives the selected city centre or device coordinates rounded to a roughly 5 km grid and sees the requester’s IP address. Distance and moon checks run on the device. The app stores the draft in the current tab, an identifier for each opened letter in browser storage, and the last rounded weather request and reply for reuse within five minutes. Clearing site data removes them. Private browsing or disabled storage can prevent these features from working.
+Only a weather check contacts Open-Meteo. It receives the selected city centre or device coordinates rounded to a roughly 5 km grid and sees the requester’s IP address. Distance and moon checks run on the device. The app stores the draft in the current tab and an identifier for each opened letter in browser storage. Clearing site data removes them. The active page keeps the last rounded location and weather reply in memory for up to five minutes. Reloading or leaving the page clears that copy. The next weather check then needs a connection. Private browsing or disabled storage can prevent these features from working.
 
 The editor allows up to 1,500 Unicode code points, counting line breaks and emoji components. Longer inputs stay visible for editing and cannot be shared until shortened. The original link format carries a sorted alphabet and packed character indices or plain UTF-8, whichever is shorter. Existing links still work. Both formats include a checksum for damage detection and run entirely on the device.
 

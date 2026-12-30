@@ -7,6 +7,7 @@ import { mountFrame, shareURL, modern } from './frame.mjs';
 import { stationery, draw, draftFiles, decorate } from './stationery.js';
 import { renderCard } from './card.js';
 import { keepView, takeView } from './view.js';
+import { decimal } from './numbers.js';
 
 const $ = selector => document.querySelector(selector);
 const date = ms => new Date(ms).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -127,6 +128,14 @@ function writer() {
     update();
     field.focus();
   });
+  function numbers(key) {
+    const duration = decimal(days.value);
+    const place = [decimal(lat.value), decimal(lon.value)];
+    days.setCustomValidity(Number.isInteger(duration) && duration >= 1 && duration <= 3650 ? '' : t.explainDays);
+    lat.setCustomValidity(key !== 'place' || Math.abs(place[0]) <= 90 ? '' : t.badPlace);
+    lon.setCustomValidity(key !== 'place' || Math.abs(place[1]) <= 180 ? '' : t.badPlace);
+    return { duration, place };
+  }
   function update() {
     const draft = snapshot();
     decorate(draft);
@@ -142,7 +151,7 @@ function writer() {
     $('#chars').classList.toggle('error', over);
     $('#error').textContent = over ? plural(t.tooLong,length - limit) : '';
     $('#reset').textContent = example ? t.clear : text ? t.reset : t.restore;
-    $('#unit').textContent = plural(t.days, days.valueAsNumber);
+    $('#unit').textContent = plural(t.days, numbers(key).duration);
     $('#coordinates').hidden = key !== 'place';
     $('#keyHint').textContent = t[key + 'Hint'] ?? '';
     $('#save').textContent = example ? t.example : t.saved;
@@ -220,13 +229,14 @@ function writer() {
     const text = field.value;
     if (!text.trim()) return error(field, t.empty);
     if (text.length > limit * 2 || text.length > limit && [...text].length > limit) { field.focus(); return; }
+    const { duration, place } = numbers(key);
     if (!days.validity.valid) return error(days, t.explainDays);
-    const letter = { text, key, until: Date.now() + days.valueAsNumber * day, ...extras.read() };
+    const letter = { text, key, until: Date.now() + duration * day, ...extras.read() };
     if (key === 'place') {
       for (const input of [lat, lon]) {
-        if (input.value === '' || !input.validity.valid) return error(input, t.badPlace);
+        if (!input.validity.valid) return error(input, t.badPlace);
       }
-      letter.place = [lat.valueAsNumber, lon.valueAsNumber];
+      letter.place = place;
     }
     try { showLink(letter); }
     catch (e) { error(field, e.message === 'Drawing' ? t.inkLong : t.malformed); }

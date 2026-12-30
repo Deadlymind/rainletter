@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { metres, nextMoon, roundedPlace } from '../src/sky.js';
 import { weatherOpens } from '../src/weather.js';
+import { decimal } from '../src/numbers.js';
+
+for (const [value,n] of [
+  ['.537',.537],['-.125',-.125],[',537',.537],['-,125',-.125],[' 2,5 ',2.5],
+  ['-7,4',-7.4],['−١٢٫٧',-12.7],['۲۶',26],['९०',90],['১৮০',180],['2.5e-3',.0025]
+]) assert.equal(decimal(value),n,value);
+for (const value of ['', ' ', '-', '.', ',', '1,2,3', '1,2.3', '0x10', 'Infinity', '1e999', '2 5']) {
+  assert.ok(Number.isNaN(decimal(value)),value);
+}
+console.log('Decimal syntax, localized digits and malformed fields passed.');
 
 for (const [key, codes] of Object.entries({
   rain: [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,97,99],
