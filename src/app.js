@@ -378,6 +378,8 @@ function reader() {
   };
 }
 
+// Do not let a slow startup overwrite edits made before draft recovery.
+$('#writer').removeAttribute('inert');
 if (location.href.includes('#')) reader();
 else writer();
 $('main').hidden = false;

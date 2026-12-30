@@ -126,6 +126,12 @@ main, main > * { min-width: 0; }
   border-radius: 8px;
 }
 .paper:focus-within { outline: 2px solid #007785; }
+/* Reserve the counter line and the two rows of keys during startup. The
+   controls below them become visible only at their final positions. */
+#writer[inert] .paper .minor { min-height:1.5em; }
+#writer[inert] #keys { min-height:12rem; }
+#writer[inert] :is(#personal,.options,#keys,#keys ~ *),
+body:has(#writer[inert]) :is(footer,#see) { visibility:hidden; }
 textarea {
   font: italic 1.125rem/1.5625rem var(--serif);
   display: block;

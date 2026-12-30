@@ -19,6 +19,16 @@ try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
     try {
+      // Without the editor script the illustration and instructions must
+      // stay visible. The controls below the missing keys must not jump.
+      const initial = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+      for (const look of ['classic','new']) {
+        await initial.goto(base+'?look='+look);
+        for (const id of ['noscript','#caption','#envelope']) assert(await initial.isVisible(id),look+' '+id);
+        for (const id of ['#days','#make']) assert(await initial.isHidden(id),look+' '+id);
+        assert.equal(await initial.getAttribute('#writer','inert'),'');
+      }
+      await initial.close();
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
       ctx.setDefaultTimeout(12000);
       // Replace weather and position APIs before application code in every document.
