@@ -33,6 +33,7 @@ jobs:
 
       - name: Prove link fidelity, length and weather conditions
         run: |
+          node test/immediate.mjs
           node test/proof.mjs
           node test/conditions.mjs
           node test/boundaries.mjs
